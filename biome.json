@@ -13,6 +13,7 @@
       "!**/supabase/tests/e2e",
       "!**/supabase/functions",
       "!**/supabase/templates",
+      "!**/.infisical.json",
       "!**/infra",
       "!**/envoi-client",
       "!**/indication client",
