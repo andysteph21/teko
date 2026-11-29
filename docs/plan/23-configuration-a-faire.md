@@ -2,15 +2,15 @@
 
 Rédigé le 23 novembre 2026, complété le 24 par le contrôle sur téléphone (section 6), après le développement des six suggestions de l’essai du 20 novembre ([plan](21-plan-retours-essai-20-novembre.md)). Tout le code est dans la branche d’essai ; **rien n’est déployé sur le VPS et aucun APK n’est publié**. Ce document liste ce que le porteur doit fournir ou décider, puis ce qui se règle ensuite sur le VPS et dans la console.
 
-Aucun secret ne s’écrit dans le dépôt : les identifiants cités vont dans les fichiers privés indiqués.
+Aucun secret ne s’écrit dans le dépôt : les identifiants vont dans le coffre Infisical du porteur (décision du 29 novembre, [règles d’ingénierie](../architecture/10-regles-ingenierie.md)) ou, à défaut, dans les fichiers privés de `.local/`.
 
 ## 1. À fournir par le porteur
 
 | N° | Élément | Pour quoi | Où il sera rangé |
 | --- | --- | --- | --- |
-| 1 | **Relais SMTP** : hôte, port, identifiant, mot de passe, adresse d’expédition (par exemple `ne-pas-repondre@tekomove.com`) | Envoyer le code à 6 chiffres. Sans lui, aucun compte par e-mail ne peut s’ouvrir. | Configuration privée du VPS, bloc `[auth.email.smtp]` ; `.local/alpha-services/smtp.json` pour un banc neuf |
+| 1 | **Relais SMTP** : hôte, port, identifiant, mot de passe, adresse d’expédition (par exemple `ne-pas-repondre@tekomove.com`) | Envoyer le code à 6 chiffres. Sans lui, aucun compte par e-mail ne peut s’ouvrir. | Coffre Infisical, projet « Teko », environnement `staging` : `TEKO_SMTP_HOST`, `TEKO_SMTP_PORT`, `TEKO_SMTP_USER`, `TEKO_SMTP_PASS`, `TEKO_SMTP_SENDER`. Relais retenu : Resend |
 | 2 | **Enregistrements DNS d’expédition** (SPF, DKIM) demandés par le relais, sur `tekomove.com` | Éviter que le code arrive en indésirables | Chez le registraire du domaine |
-| 3 | **Client OAuth Google de type « application Web »** : identifiant et secret, avec l’adresse de retour `https://alpha.tekomove.com/auth/v1/callback` autorisée | Bouton « Continuer avec Google » | `.local/alpha-services/google-oauth.json` (`clientId`, `secret`), puis bloc `[auth.external.google]` du VPS |
+| 3 | **Client OAuth Google de type « application Web »** : identifiant et secret, avec l’adresse de retour `https://alpha.tekomove.com/auth/v1/callback` autorisée | Bouton « Continuer avec Google » | Coffre Infisical, même environnement : `TEKO_GOOGLE_CLIENT_ID`, `TEKO_GOOGLE_SECRET` |
 | 4 | **Adresse e-mail de chaque testeur déjà inscrit** (17 comptes), avec son rôle | Rattacher le compte actuel à l’adresse, sans perdre courses ni soldes | Transmise hors dépôt ; saisie par une requête d’exploitation |
 | 5 | **Adresses à inviter** pour les nouveaux testeurs | Seule une adresse invitée peut ouvrir un compte | Console, Utilisateurs → Invitations alpha |
 | 6 | **Avis du cabinet juridique** sur la livraison : responsabilité, valeur maximale, objets interdits | Condition d’ouverture de la livraison (arbitrage A18) | Consigné dans le registre produit |

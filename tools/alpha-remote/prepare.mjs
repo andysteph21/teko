@@ -1,7 +1,8 @@
 // Prépare une base neuve pour les essais privés. Ne copie aucune donnée du banc USB.
 import { randomBytes, randomInt } from "node:crypto";
-import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { GOOGLE_FIELDS, privateSettings, SMTP_FIELDS } from "./private-settings.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const workdir = resolve(root, ".local/alpha-remote");
@@ -25,17 +26,17 @@ const accounts = roles.map((role, index) => ({
   phone: `24100000900${index + 1}`,
   code: newCode(),
 }));
-// Le relais SMTP est fourni par le porteur dans un fichier privé, hors dépôt.
-// Sans lui, aucun code ne part : les comptes par e-mail restent fermés.
+// Le relais SMTP est fourni par le porteur : coffre Infisical (variables
+// TEKO_SMTP_*) ou fichier privé hors dépôt. Sans lui, aucun code ne part :
+// les comptes par e-mail restent fermés.
 function smtpBlock() {
-  const file = resolve(root, ".local/alpha-services/smtp.json");
-  if (!existsSync(file)) return "";
-  const smtp = JSON.parse(readFileSync(file, "utf8"));
-  for (const key of ["host", "port", "user", "pass", "sender"]) {
-    if (/["\\\n]/.test(String(smtp[key] ?? "")) || !smtp[key]) {
-      throw new Error(`Relais SMTP : champ ${key} manquant ou invalide`);
-    }
-  }
+  const smtp = privateSettings({
+    label: "Relais SMTP",
+    file: resolve(root, ".local/alpha-services/smtp.json"),
+    fields: SMTP_FIELDS,
+  });
+  if (!smtp) return "";
+  if (!/^\d{2,5}$/.test(smtp.port)) throw new Error("Relais SMTP : port invalide");
   return `
 [auth.email.smtp]
 enabled = true
@@ -48,17 +49,15 @@ sender_name = "Teko"
 `;
 }
 
-// Connexion Google : client OAuth « application Web » créé par le porteur,
-// fourni dans un fichier privé hors dépôt. Sans lui, le bouton reste absent.
+// Connexion Google : client OAuth « application Web » créé par le porteur
+// (variables TEKO_GOOGLE_* ou fichier privé). Sans lui, le bouton reste absent.
 function googleBlock() {
-  const file = resolve(root, ".local/alpha-services/google-oauth.json");
-  if (!existsSync(file)) return "";
-  const google = JSON.parse(readFileSync(file, "utf8"));
-  for (const key of ["clientId", "secret"]) {
-    if (/["\\\n]/.test(String(google[key] ?? "")) || !google[key]) {
-      throw new Error(`Connexion Google : champ ${key} manquant ou invalide`);
-    }
-  }
+  const google = privateSettings({
+    label: "Connexion Google",
+    file: resolve(root, ".local/alpha-services/google-oauth.json"),
+    fields: GOOGLE_FIELDS,
+  });
+  if (!google) return "";
   return `
 [auth.external.google]
 enabled = true
