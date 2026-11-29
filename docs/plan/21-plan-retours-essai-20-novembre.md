@@ -143,7 +143,7 @@ La connexion par SMS reste dans le code derrière le drapeau
 `EXPO_PUBLIC_PHONE_LOGIN` (décision A1) ; l’e-mail est le parcours par défaut.
 L’écran `recovery.tsx` est conservé tant que le SMS reste une option.
 Les étapes de déploiement sont dans la
-[notice d’exploitation](12-exploitation-alpha-vps.md#compte-par-e-mail--déploiement-à-faire).
+[notice d’exploitation](12-exploitation-alpha-vps.md#déploiement-des-lots-r1-à-r5--29-novembre-2026).
 
 ### R2 — Accueil avec options directes (3 à 4 jours)
 

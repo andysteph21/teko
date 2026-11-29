@@ -1,6 +1,6 @@
 # Ce qu’il reste à configurer — lots R1 à R5
 
-Rédigé le 23 novembre 2026, complété le 24 par le contrôle sur téléphone (section 6), après le développement des six suggestions de l’essai du 20 novembre ([plan](21-plan-retours-essai-20-novembre.md)). Tout le code est dans la branche d’essai ; **rien n’est déployé sur le VPS et aucun APK n’est publié**. Ce document liste ce que le porteur doit fournir ou décider, puis ce qui se règle ensuite sur le VPS et dans la console.
+Rédigé le 23 novembre 2026, complété le 24 par le contrôle sur téléphone (section 6), après le développement des six suggestions de l’essai du 20 novembre ([plan](21-plan-retours-essai-20-novembre.md)). **Déployé sur le VPS le 29 novembre 2026**, APK publiés sur le portail : le compte rendu est dans la [notice d’exploitation](12-exploitation-alpha-vps.md#déploiement-des-lots-r1-à-r5--29-novembre-2026). Ce document liste ce que le porteur doit fournir ou décider, puis ce qui se règle ensuite sur le VPS et dans la console.
 
 Aucun secret ne s’écrit dans le dépôt : les identifiants vont dans le coffre Infisical du porteur (décision du 29 novembre, [règles d’ingénierie](../architecture/10-regles-ingenierie.md)) ou, à défaut, dans les fichiers privés de `.local/`.
 
@@ -34,7 +34,7 @@ Aucun secret ne s’écrit dans le dépôt : les identifiants vont dans le coffr
 
 ## 3. Réglages du VPS, une fois les éléments reçus
 
-Dans cet ordre, hors course active, après une sauvegarde de la base. Le détail des commandes est dans la [notice d’exploitation](12-exploitation-alpha-vps.md#compte-par-e-mail--déploiement-à-faire).
+Dans cet ordre, hors course active, après une sauvegarde de la base. Le détail des commandes est dans la [notice d’exploitation](12-exploitation-alpha-vps.md#déploiement-des-lots-r1-à-r5--29-novembre-2026).
 
 1. **Migrations** `20261123090000` à `20261128090000` (six fichiers) : compte par e-mail, frais dus bloquants, modification de trajet, covoiturage, livraison, lecture de l’ouverture des services.
 2. **Fonction de devis** `price-quote` : cinq fichiers à copier ensemble (`index.ts`, `trip.ts`, `change.ts`, `route.ts`, `metrics.ts`), puis redémarrage du service des fonctions.
