@@ -1,7 +1,7 @@
 export const privateAlpha = process.env.NEXT_PUBLIC_TEKO_ALPHA_ADMIN === "true";
 
 export async function alphaRequest<T>(
-  endpoint: "login" | "testers",
+  endpoint: "login" | "otp" | "testers",
   payload: object,
   session?: string,
 ): Promise<T> {

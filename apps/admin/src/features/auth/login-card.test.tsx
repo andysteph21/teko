@@ -7,12 +7,19 @@ vi.mock("../../lib/supabase", () => ({ supabase: {} }));
 vi.mock("@teko/api-client", () => ({
   signInWithPhoneOtp: vi.fn().mockResolvedValue(undefined),
   verifyPhoneOtp: vi.fn().mockResolvedValue({}),
+  signInWithEmailOtp: vi.fn().mockResolvedValue(undefined),
+  verifyEmailOtp: vi.fn().mockResolvedValue({}),
   TekoApiError: class extends Error {
     code = "unknown";
   },
 }));
 
-import { signInWithPhoneOtp, verifyPhoneOtp } from "@teko/api-client";
+import {
+  signInWithEmailOtp,
+  signInWithPhoneOtp,
+  verifyEmailOtp,
+  verifyPhoneOtp,
+} from "@teko/api-client";
 import { LoginCard } from "./login-card";
 
 describe("A-01 connexion", () => {
@@ -42,6 +49,35 @@ describe("A-01 connexion", () => {
   it("bouton inerte tant que le numéro est invalide", () => {
     render(<LoginCard />);
     fireEvent.change(screen.getByTestId("login-phone"), { target: { value: "12" } });
+    expect((screen.getByTestId("login-submit") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("par e-mail : adresse en minuscules, code vérifié, cap sur le tableau de bord", async () => {
+    render(<LoginCard />);
+    fireEvent.click(screen.getByTestId("login-switch-mode"));
+    fireEvent.change(screen.getByTestId("login-email"), {
+      target: { value: " Equipe@Exemple.Test " },
+    });
+    fireEvent.click(screen.getByTestId("login-submit"));
+    await waitFor(() =>
+      expect(signInWithEmailOtp).toHaveBeenCalledWith(expect.anything(), "equipe@exemple.test"),
+    );
+    fireEvent.change(await screen.findByTestId("login-otp"), { target: { value: "654321" } });
+    fireEvent.click(screen.getByTestId("login-submit"));
+    await waitFor(() =>
+      expect(verifyEmailOtp).toHaveBeenCalledWith(
+        expect.anything(),
+        "equipe@exemple.test",
+        "654321",
+      ),
+    );
+    expect(replace).toHaveBeenCalledWith("/dashboard");
+  });
+
+  it("par e-mail : bouton inerte tant que l'adresse est invalide", () => {
+    render(<LoginCard />);
+    fireEvent.click(screen.getByTestId("login-switch-mode"));
+    fireEvent.change(screen.getByTestId("login-email"), { target: { value: "pas-une-adresse" } });
     expect((screen.getByTestId("login-submit") as HTMLButtonElement).disabled).toBe(true);
   });
 });

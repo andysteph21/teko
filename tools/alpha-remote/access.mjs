@@ -291,12 +291,52 @@ async function sessionRequest(token, path, payload) {
   });
 }
 
+// Un opérateur est déclaré par son numéro du banc ou, depuis le 29 novembre
+// 2026, par son adresse e-mail (administrateur principal).
+const operatorByEmail = (operator) => String(admin.operators[operator]).includes("@");
+const operatorEmail = (input) =>
+  typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+
+/** Le code ne part qu'à l'adresse déclarée de l'opérateur ; la réponse est
+ *  la même dans tous les cas, pour ne rien révéler. Aucun compte n'est créé. */
+async function operatorCode(res, operator, input) {
+  const email = operatorEmail(input);
+  if (operatorByEmail(operator) && email === admin.operators[operator] && reserve(email, "otp")) {
+    await fetch(`${upstream}/auth/v1/otp`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ email, create_user: false }),
+      signal: AbortSignal.timeout(8000),
+    }).catch(() => null);
+  }
+  return reply(res, 200, {});
+}
+
+async function operatorEmailVerify(operator, input) {
+  const email = operatorEmail(input);
+  if (email !== admin.operators[operator] || !/^\d{6}$/.test(String(input.code ?? ""))) {
+    return { status: 400, data: {} };
+  }
+  if (!reserve(email, "verify")) return { status: 429, data: {} };
+  const response = await fetch(`${upstream}/auth/v1/verify`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ email, type: "email", token: input.code }),
+    signal: AbortSignal.timeout(8000),
+  });
+  return { status: response.status, data: await response.json() };
+}
+
 async function operatorSession(token, operator) {
   if (typeof token !== "string" || !Object.hasOwn(admin.operators, operator)) return false;
   const auth = await sessionRequest(token, "/auth/v1/user");
   if (!auth.ok) return false;
   const user = await auth.json();
-  if (user.phone?.replace(/^\+/, "") !== admin.operators[operator]) return false;
+  const expected = admin.operators[operator];
+  const actual = operatorByEmail(operator)
+    ? user.email?.toLowerCase()
+    : user.phone?.replace(/^\+/, "");
+  if (actual !== expected) return false;
   const profile = await sessionRequest(
     token,
     `/rest/v1/profiles?select=role,admin_role&id=eq.${encodeURIComponent(user.id)}`,
@@ -358,8 +398,11 @@ async function adminRequest(req, res, pathname) {
     return reply(res, 403, { msg: "Accès privé requis." });
   }
   const input = JSON.parse(await body(req));
+  if (pathname === "/admin/alpha-api/otp") return operatorCode(res, operator, input);
   if (pathname === "/admin/alpha-api/login") {
-    const result = await auth("verify", { phone: input.phone, token: input.code }, operator);
+    const result = operatorByEmail(operator)
+      ? await operatorEmailVerify(operator, input)
+      : await auth("verify", { phone: input.phone, token: input.code }, operator);
     const { access_token, refresh_token } = result.data;
     if (!access_token || !(await operatorSession(access_token, operator))) {
       return reply(res, result.status === 429 ? 429 : 401, {

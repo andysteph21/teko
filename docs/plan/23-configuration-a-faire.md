@@ -11,8 +11,8 @@ Aucun secret ne s’écrit dans le dépôt : les identifiants vont dans le coffr
 | 1 | **Relais SMTP** : hôte, port, identifiant, mot de passe, adresse d’expédition (par exemple `ne-pas-repondre@tekomove.com`) | Envoyer le code à 6 chiffres. Sans lui, aucun compte par e-mail ne peut s’ouvrir. | Coffre Infisical, projet « Teko », environnement `staging` : `TEKO_SMTP_HOST`, `TEKO_SMTP_PORT`, `TEKO_SMTP_USER`, `TEKO_SMTP_PASS`, `TEKO_SMTP_SENDER`. Relais retenu : Resend |
 | 2 | **Enregistrements DNS d’expédition** (SPF, DKIM) demandés par le relais, sur `tekomove.com` | Éviter que le code arrive en indésirables | Chez le registraire du domaine |
 | 3 | **Client OAuth Google de type « application Web »** : identifiant et secret, avec l’adresse de retour `https://alpha.tekomove.com/auth/v1/callback` autorisée | Bouton « Continuer avec Google » | Coffre Infisical, même environnement : `TEKO_GOOGLE_CLIENT_ID`, `TEKO_GOOGLE_SECRET` |
-| 4 | **Adresse e-mail de chaque testeur déjà inscrit** (17 comptes), avec son rôle | Rattacher le compte actuel à l’adresse, sans perdre courses ni soldes | Transmise hors dépôt ; saisie par une requête d’exploitation |
-| 5 | **Adresses à inviter** pour les nouveaux testeurs | Seule une adresse invitée peut ouvrir un compte | Console, Utilisateurs → Invitations alpha |
+| 4 | **Adresse e-mail de l’administrateur principal** (fournie le 29 novembre) et **mot de passe de la passerelle** pour l’accès `superadmin` à la console | Compte d’équipe du porteur, connecté par code reçu par e-mail. Les 17 comptes existants sont des comptes d’essai pré-créés : ils ne sont rattachés à aucune adresse et seront supprimés plus tard, sur accord | Coffre Infisical : `TEKO_ADMIN_EMAIL` ; mot de passe choisi par le porteur au déploiement, jamais écrit |
+| 5 | **Adresses à inviter** : les testeurs s’inscrivent eux-mêmes dans l’app, sur invitation (décision du 29 novembre) | Seule une adresse invitée peut ouvrir un compte | Saisies par le porteur dans la console, Utilisateurs → Invitations alpha ; aucune liste à transmettre |
 | 6 | **Avis du cabinet juridique** sur la livraison : responsabilité, valeur maximale, objets interdits | Condition d’ouverture de la livraison (arbitrage A18) | Consigné dans le registre produit |
 | 7 | **Texte de la charte chauffeur** pour le covoiturage, dont la règle « aucune prise en charge hors application » (A14) | Affichée au chauffeur avant activation | À intégrer aux textes de l’app |
 | 8 | **Accord explicite** pour chaque déploiement sur le VPS et chaque publication d’APK | Règle du projet | — |
@@ -45,7 +45,7 @@ Dans cet ordre, hors course active, après une sauvegarde de la base. Le détail
 7. **Tâches planifiées** ajoutées par les migrations : expiration des modifications de trajet (toutes les 10 secondes), effacement des coordonnées de destinataires (03 h 20). Vérifier qu’elles apparaissent.
 8. **Portail d’installation** : nouveau `access.mjs` et `"emailSignup": true` dans `alpha-admin.json`.
 9. **Console** reconstruite.
-10. **Rattachement des comptes existants** à leur adresse, puis invitations par adresse.
+10. **Administrateur principal** : `TEKO_ADMIN_EMAIL=… node tools/alpha-remote/add-admin.mjs superadmin`, ligne `superadmin` dans le fichier de mots de passe de la passerelle, redémarrage de la passerelle. Puis invitations par adresse, saisies par le porteur. Les comptes d’essai existants restent en l’état.
 11. **APK** des deux rôles, avec les variables de construction de la section 4, puis publication sur le portail.
 
 ## 4. Variables de construction des APK
@@ -108,6 +108,7 @@ Constats laissés en l’état :
 - La connexion Google n’a jamais été exécutée de bout en bout, faute de client OAuth.
 - Le code par e-mail a été vérifié sur une instance jetable avec une boîte de test, pas avec un vrai relais.
 - La connexion par e-mail du portail d’installation est écrite mais n’a jamais tourné.
+- La connexion de l’administrateur principal par e-mail a été essayée à travers la passerelle contre le banc local (adresse étrangère ignorée, mauvais code refusé, bon code accepté), pas sur le VPS ni derrière Caddy ; l’écran de connexion de la console n’est couvert que par ses tests.
 - Le covoiturage n’a pas été essayé à trois passagers réels ni conduit jusqu’aux descentes ; la règle de proximité est une estimation à vol d’oiseau sur l’itinéraire devisé, pas un recalcul d’itinéraire.
 - Les arrêts ne peuvent pas être saisis dès la commande : ils s’ajoutent par une modification une fois la course acceptée.
 - Covoiturage côté chauffeur : version minimale, un passager affiché à la fois ; la carte ne montre pas tous les arrêts.

@@ -439,3 +439,9 @@ prestataire SMS reste à choisir pour l’option SMS.
   usage unique : aucun module natif ajouté, client OAuth de type « application
   Web » et non lié à la clé de signature.
 
+### Décisions du 29 novembre 2026 — comptes de l’essai et accès d’équipe
+
+- **Les 17 comptes du VPS sont des comptes d’essai pré-créés** (15 identités « Essai Teko » prêtées aux testeurs, 2 comptes d’équipe) : ils ne sont rattachés à aucune adresse e-mail. Ils seront supprimés plus tard, sur accord explicite du porteur et après sauvegarde, car ils portent l’historique des essais.
+- **Les testeurs s’inscrivent eux-mêmes, sur invitation** : la garde d’invitation reste active ; le porteur saisit les adresses dans la console.
+- **Administrateur principal par adresse e-mail** : le porteur reçoit le rôle `superadmin` et se connecte à la console par code reçu par e-mail. La console accepte désormais un numéro ou une adresse ; la passerelle de l’essai n’envoie le code qu’à l’adresse déclarée de l’opérateur et ne crée aucun compte. L’adresse n’est pas écrite dans le dépôt.
+- **Relais d’envoi** : Resend, identifiants dans le coffre Infisical du porteur (voir les règles d’ingénierie).
