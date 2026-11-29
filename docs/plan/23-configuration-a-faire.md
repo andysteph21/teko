@@ -22,9 +22,9 @@ Aucun secret ne s’écrit dans le dépôt : les identifiants vont dans le coffr
 | N° | Décision | Valeur posée par défaut | Où la changer |
 | --- | --- | --- | --- |
 | 1 | **Grille de livraison** | Voiture : 500 FCFA + 200 FCFA/km, minimum 1 000. Moto : 300 FCFA + 150 FCFA/km, minimum 700. **Valeurs provisoires, choisies sans consigne.** | Table `pricing_rules` : la console n’a pas d’écran de tarifs, la modification se fait par une requête d’exploitation sur demande |
-| 2 | **Date d’ouverture du covoiturage** | Fermé | Console, Paramètres → `shared_ride`, `"enabled": true` |
-| 3 | **Date d’ouverture de la livraison** | Fermée, à ouvrir après l’avis juridique | Console, Paramètres → `delivery`, `"enabled": true` |
-| 4 | **Blocage des frais d’annulation dus** : il est nouveau, un passager avec des frais dus ne peut plus commander | Actif | Console, Paramètres → `cancellation_fee`, `"block_orders": false` pour revenir en arrière |
+| 2 | **Ouverture du covoiturage** | **Ouvert pour l’alpha** (décision du 29 novembre), au déploiement | Console, Paramètres → `shared_ride`, `"enabled": true` |
+| 3 | **Ouverture de la livraison** | **Ouverte pour l’alpha** (décision du 29 novembre), au déploiement, pour essai entre testeurs invités ; l’avis juridique reste requis avant toute ouverture au public | Console, Paramètres → `delivery`, `"enabled": true` |
+| 4 | **Blocage des frais d’annulation dus** : un passager avec des frais dus ne peut plus commander | **Actif, confirmé le 29 novembre** | Console, Paramètres → `cancellation_fee`, `"block_orders": false` pour revenir en arrière |
 | 5 | **Proximité en covoiturage** | 400 m de l’itinéraire, 5 minutes de détour, vitesse de calcul 25 km/h | Console, Paramètres → `shared_ride` |
 | 6 | **Limites de modification de trajet** | 2 arrêts, 3 modifications, 30 secondes de réponse, 3 minutes d’attente gratuite | Console, Paramètres → `route_change` |
 | 7 | **Durée de conservation des coordonnées du destinataire** d’un colis | 30 jours après la fin de la livraison | Console, Paramètres → `delivery` ; à reporter dans la notice données personnelles |
@@ -46,7 +46,8 @@ Dans cet ordre, hors course active, après une sauvegarde de la base. Le détail
 8. **Portail d’installation** : nouveau `access.mjs` et `"emailSignup": true` dans `alpha-admin.json`.
 9. **Console** reconstruite.
 10. **Administrateur principal** : `TEKO_ADMIN_EMAIL=… node tools/alpha-remote/add-admin.mjs superadmin`, ligne `superadmin` dans le fichier de mots de passe de la passerelle, redémarrage de la passerelle. Puis invitations par adresse, saisies par le porteur. Les comptes d’essai existants restent en l’état.
-11. **APK** des deux rôles, avec les variables de construction de la section 4, puis publication sur le portail.
+11. **Ouverture des services** décidée pour l’alpha : `shared_ride` et `delivery` passés à `"enabled": true` dans les paramètres, après les contrôles de la section 5.
+12. **APK** des deux rôles, avec les variables de construction de la section 4, puis publication sur le portail.
 
 ## 4. Variables de construction des APK
 
@@ -64,7 +65,7 @@ Dans cet ordre, hors course active, après une sauvegarde de la base. Le détail
 | Compte existant rattaché | Mêmes courses et même solde après connexion par e-mail |
 | Devis Éco et Confort | Inchangés par rapport au 20 novembre |
 | Modification de trajet sur une course d’essai | Nouveau prix affiché, réponse du chauffeur en 30 secondes, reçu au dernier prix |
-| Covoiturage et livraison | Refusés tant que le réglage `enabled` est à `false` |
+| Covoiturage et livraison | Proposés dans l’app passager après l’ouverture ; une livraison n’est offerte qu’à un chauffeur qui a activé « Livraisons » dans ses réglages |
 | Sauvegarde de 03 h 30 | Présente le lendemain |
 
 ## 6. Contrôle sur OPPO A15 — 24 novembre 2026
