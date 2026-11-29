@@ -25,10 +25,19 @@
 		method GET
 		path /auth/v1/user
 	}
+	# Connexion Google : départ vers Google et retour. La création du compte
+	# reste soumise à la garde d'invitation d'Auth.
+	@oauth {
+		method GET
+		path /auth/v1/authorize /auth/v1/callback
+	}
 	handle @authPost {
 		reverse_proxy supabase_kong_teko-alpha-remote:8000
 	}
 	handle @authUser {
+		reverse_proxy supabase_kong_teko-alpha-remote:8000
+	}
+	handle @oauth {
 		reverse_proxy supabase_kong_teko-alpha-remote:8000
 	}
 	@app path /rest/v1/* /realtime/v1/websocket /storage/v1/object/* /functions/v1/price-quote

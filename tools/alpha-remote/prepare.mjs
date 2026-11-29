@@ -2,7 +2,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { GOOGLE_FIELDS, privateSettings, SMTP_FIELDS } from "./private-settings.mjs";
+import { googleBlock, RATE_LIMIT_BLOCK, smtpBlock } from "./auth-blocks.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const workdir = resolve(root, ".local/alpha-remote");
@@ -26,46 +26,6 @@ const accounts = roles.map((role, index) => ({
   phone: `24100000900${index + 1}`,
   code: newCode(),
 }));
-// Le relais SMTP est fourni par le porteur : coffre Infisical (variables
-// TEKO_SMTP_*) ou fichier privé hors dépôt. Sans lui, aucun code ne part :
-// les comptes par e-mail restent fermés.
-function smtpBlock() {
-  const smtp = privateSettings({
-    label: "Relais SMTP",
-    file: resolve(root, ".local/alpha-services/smtp.json"),
-    fields: SMTP_FIELDS,
-  });
-  if (!smtp) return "";
-  if (!/^\d{2,5}$/.test(smtp.port)) throw new Error("Relais SMTP : port invalide");
-  return `
-[auth.email.smtp]
-enabled = true
-host = "${smtp.host}"
-port = ${Number(smtp.port)}
-user = "${smtp.user}"
-pass = "${smtp.pass}"
-admin_email = "${smtp.sender}"
-sender_name = "Teko"
-`;
-}
-
-// Connexion Google : client OAuth « application Web » créé par le porteur
-// (variables TEKO_GOOGLE_* ou fichier privé). Sans lui, le bouton reste absent.
-function googleBlock() {
-  const google = privateSettings({
-    label: "Connexion Google",
-    file: resolve(root, ".local/alpha-services/google-oauth.json"),
-    fields: GOOGLE_FIELDS,
-  });
-  if (!google) return "";
-  return `
-[auth.external.google]
-enabled = true
-client_id = "${google.clientId}"
-secret = "${google.secret}"
-`;
-}
-
 const config = `[api]
 port = 58421
 
@@ -108,8 +68,8 @@ content_path = "./supabase/templates/code.html"
 [auth.email.template.confirmation]
 subject = "Votre code Teko"
 content_path = "./supabase/templates/code.html"
-${smtpBlock()}
-${googleBlock()}
+${RATE_LIMIT_BLOCK}${smtpBlock(root)}
+${googleBlock(root)}
 [auth.hook.before_user_created]
 enabled = true
 uri = "pg-functions://postgres/public/alpha_before_user_created"
