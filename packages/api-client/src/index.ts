@@ -108,6 +108,15 @@ export {
 } from "./finance";
 export { cachedRideHistory, type RideHistoryCache } from "./history-cache";
 export {
+  LANDMARK_PHOTO_BUCKET,
+  LANDMARK_PROPOSAL_PHOTO_BUCKET,
+  landmarkPhotoUrl,
+  landmarkProposalPhotoUrl,
+  landmarkPublicPhotoPath,
+  publishLandmarkPhoto,
+  uploadLandmarkPhoto,
+} from "./landmark-photos";
+export {
   approveManualReceipt,
   getFinanceProofUrl,
   listCancellationClaims,

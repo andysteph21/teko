@@ -373,14 +373,14 @@ isOneToOne: false
                   ]
                 },"landmark_proposals": {
                   Row: {
-                    "aliases": (string)[],"category": Database["public"]['Enums']["landmark_category"],"created_at": string,"geom": unknown,"id": string,"landmark_id": string | null,"name": string,"photo_url": string | null,"proposed_by": string | null,"reviewed_by": string | null,"role": Database["public"]['Enums']["user_role"] | null,"status": Database["public"]['Enums']["geo_status"]
+                    "aliases": (string)[],"category": Database["public"]['Enums']["landmark_category"],"created_at": string,"geom": unknown,"id": string,"landmark_id": string | null,"name": string,"photo_path": string | null,"photo_url": string | null,"proposed_by": string | null,"reviewed_by": string | null,"role": Database["public"]['Enums']["user_role"] | null,"status": Database["public"]['Enums']["geo_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom": unknown,"id"?: string,"landmark_id"?: string | null,"name": string,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
+                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom": unknown,"id"?: string,"landmark_id"?: string | null,"name": string,"photo_path"?: string | null,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
                   }
                   Update: {
-                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom"?: unknown,"id"?: string,"landmark_id"?: string | null,"name"?: string,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
+                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom"?: unknown,"id"?: string,"landmark_id"?: string | null,"name"?: string,"photo_path"?: string | null,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
                   }
                   Relationships: [
                     {
@@ -1928,6 +1928,7 @@ isOneToOne: false
 "id": string,
 "landmark_id": string | null,
 "name": string,
+"photo_path": string | null,
 "photo_url": string | null,
 "proposed_by": string | null,
 "reviewed_by": string | null,

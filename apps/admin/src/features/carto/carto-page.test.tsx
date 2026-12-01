@@ -14,7 +14,8 @@ const rows = vi.hoisted(() => ({
       aliases: [],
       category: "other",
       geom: { type: "Point", coordinates: [9.4612, 0.4101] },
-      photo_url: "p.jpg",
+      photo_url: null,
+      photo_path: "u1/p.jpg",
       proposed_by: null,
       reviewed_by: null,
       role: "client",
@@ -31,6 +32,7 @@ const rows = vi.hoisted(() => ({
       category: "school",
       geom: { type: "Point", coordinates: [9.49, 0.42] },
       photo_url: null,
+      photo_path: null,
       proposed_by: null,
       reviewed_by: null,
       role: "driver",
@@ -67,6 +69,8 @@ vi.mock("@teko/api-client", () => ({
     status === "proposed" ? rows.landmarks : rows.merged,
   ),
   listRoadProposals: vi.fn(async () => rows.roads),
+  landmarkProposalPhotoUrl: vi.fn(async () => "https://stockage/signee.jpg"),
+  publishLandmarkPhoto: vi.fn(async () => "proposals/lm1/p.jpg"),
   validateLandmarkProposal: vi.fn().mockResolvedValue(undefined),
   validateRoadProposal: vi.fn().mockResolvedValue(undefined),
   TekoApiError: class extends Error {
@@ -76,6 +80,7 @@ vi.mock("@teko/api-client", () => ({
 
 import {
   listLandmarkProposals,
+  publishLandmarkPhoto,
   validateLandmarkProposal,
   validateRoadProposal,
 } from "@teko/api-client";
@@ -113,6 +118,17 @@ describe("A-04 cartographie", () => {
     await waitFor(() =>
       expect(validateLandmarkProposal).toHaveBeenCalledWith(expect.anything(), "lm1", true),
     );
+    // Photo privée publiée avant la validation.
+    expect(publishLandmarkPhoto).toHaveBeenCalledWith(expect.anything(), "lm1", "u1/p.jpg");
+    expect(vi.mocked(publishLandmarkPhoto).mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(validateLandmarkProposal).mock.invocationCallOrder[0] ?? 0,
+    );
+  });
+
+  it("la photo privée d'un repère s'affiche par URL signée", async () => {
+    renderPage();
+    const link = await screen.findByTestId("carto-photo-lm1");
+    expect(link.getAttribute("href")).toBe("https://stockage/signee.jpg");
   });
 
   it("rejeter une route (après confirmation) appelle la RPC accept=false", async () => {

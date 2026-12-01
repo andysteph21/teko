@@ -4,6 +4,7 @@
 // badge de type, indication, actions Valider / Rejeter avec confirmation.
 
 import { useState } from "react";
+import { ProposalPhoto } from "./proposal-photo";
 import { formatProposalDate, type ModerationItem, ROAD_STAGE_LABELS } from "./proposals";
 
 const BADGES = {
@@ -99,6 +100,7 @@ export function ProposalCard({ item, selected, busy, onSelect, onReview }: Propo
           {item.detail}
         </span>
       </button>
+      {item.photoPath ? <ProposalPhoto id={item.id} photoPath={item.photoPath} /> : null}
       {confirming === null ? (
         <div className="mt-2 flex gap-1.5">
           <button

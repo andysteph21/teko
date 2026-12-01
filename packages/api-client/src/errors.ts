@@ -31,6 +31,8 @@ export type TekoApiErrorCode =
   | "driver_cannot_be_admin"
   | "invite_required"
   | "road_trace_invalid"
+  | "landmark_photo_invalid"
+  | "landmark_photo_unpublished"
   | "unknown";
 
 export class TekoApiError extends Error {
@@ -66,6 +68,8 @@ const MESSAGE_RULES: [string, TekoApiErrorCode][] = [
   ["déjà membre de l’équipe", "already_admin"],
   ["chauffeur ne peut pas devenir administrateur", "driver_cannot_be_admin"],
   ["invitation alpha requise", "invite_required"],
+  ["photo de repère introuvable", "landmark_photo_invalid"],
+  ["photo du repère non publiée", "landmark_photo_unpublished"],
   ["tracé", "road_trace_invalid"],
   ["failed to fetch", "network"],
   ["network request failed", "network"],

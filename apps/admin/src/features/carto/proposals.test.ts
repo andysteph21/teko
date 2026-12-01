@@ -23,6 +23,7 @@ const landmarkRow = (over: Partial<LandmarkProposalRow> = {}): LandmarkProposalR
   category: "other",
   geom: { type: "Point", coordinates: [9.4612, 0.4101] },
   photo_url: null,
+  photo_path: null,
   proposed_by: null,
   reviewed_by: null,
   role: "client",
@@ -83,7 +84,7 @@ describe("file de modération", () => {
 
   it("libellé repère : rôle du proposant, photo, catégorie, alias", () => {
     const item = landmarkItem(
-      landmarkRow({ photo_url: "p.jpg", category: "market", aliases: ["chez Nadia"] }),
+      landmarkRow({ photo_path: "u/p.jpg", category: "market", aliases: ["chez Nadia"] }),
     );
     expect(item.detail).toBe(
       "Proposé par un client · photo jointe · catégorie Marché · alias : chez Nadia.",

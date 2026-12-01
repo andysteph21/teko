@@ -1,10 +1,10 @@
-// Formulaire C-26 : nom, catégorie (10 choix), photo optionnelle (inerte —
-// TODO téléversement), note de vérification et CTA d'envoi.
+// Formulaire C-26 : nom, catégorie (10 choix), photo optionnelle (prise à
+// l'appareil photo, privée jusqu'à validation), note de vérification et CTA.
 
 import { borderRadius, color, typography } from "@teko/ui";
 import { Button, TextField } from "@teko/ui/native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { LANDMARK_CATEGORY_VALUES, type LandmarkCategory } from "./categories";
 import { ChoiceChips } from "./choice-chips";
 
@@ -16,6 +16,42 @@ export interface ProposeFormProps {
   busy: boolean;
   error: string | null;
   onSubmit: () => void;
+  photo: { uri: string | null; denied: boolean; pick: () => void; clear: () => void };
+}
+
+function PhotoField({ photo }: { photo: ProposeFormProps["photo"] }) {
+  const { t } = useTranslation();
+  if (photo.uri) {
+    return (
+      <View style={styles.photoPicked}>
+        <Image source={{ uri: photo.uri }} style={styles.thumb} testID="propose-photo-preview" />
+        <View style={styles.photoSide}>
+          <Text style={styles.photoNote}>{t("places:proposer.photoNote")}</Text>
+          <Pressable onPress={photo.clear} accessibilityRole="button" testID="propose-photo-clear">
+            <Text style={styles.photoClear}>{t("places:proposer.photoRetirer")}</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
+  return (
+    <>
+      <Pressable
+        style={styles.photo}
+        onPress={photo.pick}
+        accessibilityRole="button"
+        testID="propose-photo"
+      >
+        <Text style={styles.photoText}>
+          {t("places:proposer.photo")}{" "}
+          <Text style={styles.photoOptional}>{t("places:proposer.photoOptionnel")}</Text>
+        </Text>
+      </Pressable>
+      {photo.denied ? (
+        <Text style={styles.photoNote}>{t("places:proposer.photoRefusee")}</Text>
+      ) : null}
+    </>
+  );
 }
 
 export function ProposeForm({
@@ -26,6 +62,7 @@ export function ProposeForm({
   busy,
   error,
   onSubmit,
+  photo,
 }: ProposeFormProps) {
   const { t } = useTranslation();
   const categoryOptions = LANDMARK_CATEGORY_VALUES.map((value) => ({
@@ -51,12 +88,7 @@ export function ProposeForm({
         onSelect={onSelectCategory}
         testIDPrefix="propose-cat"
       />
-      <View style={styles.photo}>
-        <Text style={styles.photoText}>
-          {t("places:proposer.photo")}{" "}
-          <Text style={styles.photoOptional}>{t("places:proposer.photoOptionnel")}</Text>
-        </Text>
-      </View>
+      <PhotoField photo={photo} />
       <Text style={styles.note}>{t("places:proposer.note")}</Text>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <Button
@@ -103,6 +135,15 @@ const styles = StyleSheet.create({
   },
   photoText: { fontSize: typography.fontSize.sm, color: color.neutral[500] },
   photoOptional: { color: color.neutral[400] },
+  photoPicked: { flexDirection: "row", gap: 12, marginTop: 14, marginBottom: 12 },
+  thumb: { width: 72, height: 72, borderRadius: borderRadius.md },
+  photoSide: { flex: 1, justifyContent: "space-between" },
+  photoNote: { fontSize: typography.fontSize.xs + 1, color: color.neutral[500], marginBottom: 8 },
+  photoClear: {
+    fontSize: typography.fontSize.sm,
+    fontWeight: "600",
+    color: color.semantic.error.default,
+  },
   note: { fontSize: typography.fontSize.xs + 1, color: color.neutral[500], marginBottom: 14 },
   error: {
     color: color.semantic.error.default,
