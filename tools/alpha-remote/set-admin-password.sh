@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# OBSOLÈTE depuis le 1er décembre 2026 : la console ne passe plus par un mot de
+# passe de passerelle (administrateurs invités par adresse e-mail). Gardé pour
+# un retour arrière vers l’ancienne passerelle.
 # Pose ou remplace le mot de passe de la passerelle pour un identifiant de la
 # console (ops, finance, superadmin…). À lancer sur le VPS, dans un terminal :
 # le mot de passe est saisi sans écho, jamais affiché ni journalisé ; seul son

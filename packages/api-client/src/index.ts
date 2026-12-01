@@ -40,6 +40,12 @@ export {
   validateLandmarkProposal,
   validateRoadProposal,
 } from "./admin";
+export {
+  cancelAdminInvite,
+  claimAdminInvite,
+  inviteAdminEmail,
+  revokeAdmin,
+} from "./admin-team";
 export { listAlphaInvites, setAlphaInvite, setAlphaInviteEmail } from "./alpha-invites";
 export {
   completeOAuthSignIn,

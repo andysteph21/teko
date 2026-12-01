@@ -1,18 +1,16 @@
+# Console d'administration (1er décembre 2026) : plus de mot de passe de
+# passerelle. Chaque administrateur est une personne invitée par son adresse
+# e-mail ; la page /admin/login demande un code envoyé à cette adresse, et la
+# base n'ouvre les données qu'à un profil administrateur (RLS). Les anciennes
+# routes de l'opérateur partagé (/admin/alpha-api/*) sont fermées.
 @privateAdmin path /admin /admin/*
 handle @privateAdmin {
 	header Cache-Control "private, no-store"
-	basic_auth {
-		import /run/teko-admin-passwords
-	}
+	header X-Robots-Tag "noindex, nofollow"
+	header X-Frame-Options "DENY"
 	route {
 		@control path /admin/alpha-api/*
-		request_body @control {
-			max_size 2KB
-		}
-		reverse_proxy @control teko-alpha-remote-access:8081 {
-			header_up X-Teko-Operator {http.auth.user.id}
-			header_up -Authorization
-		}
+		respond @control 404
 		reverse_proxy console-admin:3300 {
 			header_up -Authorization
 		}

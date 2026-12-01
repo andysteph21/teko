@@ -27,6 +27,9 @@ export type TekoApiErrorCode =
   | "seats_full"
   | "delivery_proof_required"
   | "stop_open"
+  | "already_admin"
+  | "driver_cannot_be_admin"
+  | "invite_required"
   | "unknown";
 
 export class TekoApiError extends Error {
@@ -59,6 +62,9 @@ const MESSAGE_RULES: [string, TekoApiErrorCode][] = [
   ["photo de remise requise", "delivery_proof_required"],
   ["preuve de remise requise", "delivery_proof_required"],
   ["rôle non autorisée", "role_change_forbidden"],
+  ["déjà membre de l’équipe", "already_admin"],
+  ["chauffeur ne peut pas devenir administrateur", "driver_cannot_be_admin"],
+  ["invitation alpha requise", "invite_required"],
   ["failed to fetch", "network"],
   ["network request failed", "network"],
   ["fetch failed", "network"],

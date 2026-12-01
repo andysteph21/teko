@@ -1,18 +1,19 @@
 "use client";
 
-// Carte de connexion A-01 : numéro ou adresse e-mail → code à 6 chiffres
-// (mêmes appels que les apps mobiles).
+// Carte de connexion A-01 : adresse e-mail (numéro hors essai privé) → code
+// à 6 chiffres, mêmes appels que les apps mobiles, puis contrôle du rôle.
 
 import { TekoApiError } from "@teko/api-client";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { privateAlpha } from "../../lib/private-alpha";
 import { CodeField, EmailField, PhoneField } from "./login-fields";
 import {
   isValidEmail,
   isValidGabonNational,
   type LoginMode,
   loginIdentity,
+  NoConsoleAccessError,
+  phoneLoginAvailable,
   requestLoginCode,
   verifyLoginCode,
 } from "./login-flow";
@@ -22,14 +23,28 @@ const DEV_DEFAULT_NATIONAL = process.env.NODE_ENV === "development" ? "07000003"
 function intro(mode: LoginMode): string {
   if (mode === "email")
     return "Accès réservé à l’équipe Teko. Vérification par code reçu par e-mail.";
-  return privateAlpha
-    ? "Accès réservé à l’équipe Teko. Utilisez le code du banc, sans SMS."
-    : "Accès réservé à l'équipe Teko. Vérification par code SMS.";
+  return "Accès réservé à l'équipe Teko. Vérification par code SMS.";
+}
+
+/** Message affiché pour un échec, sans jamais comparer de texte serveur. */
+export function loginErrorMessage(caught: unknown): string {
+  if (caught instanceof NoConsoleAccessError) return caught.message;
+  if (!(caught instanceof TekoApiError)) return "Échec de la vérification. Réessayez.";
+  switch (caught.code) {
+    case "network":
+      return "Connexion impossible. Vérifiez le réseau.";
+    case "invite_required":
+      return "Cette adresse n’est pas invitée dans l’équipe.";
+    case "driver_cannot_be_admin":
+      return "Cette adresse est celle d’un compte chauffeur : utilisez une autre adresse.";
+    default:
+      return "Échec de la vérification. Réessayez.";
+  }
 }
 
 function useLogin() {
   const router = useRouter();
-  const [mode, setMode] = useState<LoginMode>("phone");
+  const [mode, setMode] = useState<LoginMode>("email");
   const [step, setStep] = useState<"identity" | "otp">("identity");
   const [national, setNational] = useState(DEV_DEFAULT_NATIONAL);
   const [email, setEmail] = useState("");
@@ -51,11 +66,7 @@ function useLogin() {
         router.replace("/dashboard");
       }
     } catch (caught) {
-      setError(
-        caught instanceof TekoApiError && caught.code === "network"
-          ? "Connexion impossible. Vérifiez le réseau."
-          : "Échec de la vérification. Réessayez.",
-      );
+      setError(loginErrorMessage(caught));
     } finally {
       setBusy(false);
     }
@@ -71,11 +82,6 @@ function useLogin() {
   const valid = step === "identity" ? identityValid : code.trim().length === 6;
   const fields = { national, setNational, email, setEmail, code, setCode };
   return { mode, step, identity, busy, error, valid, submit, switchMode, ...fields };
-}
-
-function submitLabel(step: "identity" | "otp", mode: LoginMode): string {
-  if (step === "otp") return "Se connecter";
-  return privateAlpha && mode === "phone" ? "Continuer" : "Recevoir le code";
 }
 
 export function LoginCard() {
@@ -108,16 +114,18 @@ export function LoginCard() {
         disabled={!login.valid || login.busy}
         className="h-12 w-full rounded-[20px] bg-gradient-to-br from-brand-700 to-client-accent text-base font-semibold text-neutral-0 shadow-lg shadow-brand-700/35 disabled:opacity-50"
       >
-        {submitLabel(login.step, login.mode)}
+        {login.step === "otp" ? "Se connecter" : "Recevoir le code"}
       </button>
-      <button
-        type="button"
-        data-testid="login-switch-mode"
-        onClick={login.switchMode}
-        className="mt-3 w-full text-[13px] font-semibold text-brand-700"
-      >
-        {login.mode === "email" ? "Se connecter avec un numéro" : "Se connecter par e-mail"}
-      </button>
+      {phoneLoginAvailable ? (
+        <button
+          type="button"
+          data-testid="login-switch-mode"
+          onClick={login.switchMode}
+          className="mt-3 w-full text-[13px] font-semibold text-brand-700"
+        >
+          {login.mode === "email" ? "Se connecter avec un numéro" : "Se connecter par e-mail"}
+        </button>
+      ) : null}
       <p className="mt-4 text-xs leading-relaxed text-neutral-500">
         Chaque connexion et chaque action sensible sont inscrites au journal d'audit. Les rôles et
         accès sont gérés par un superadmin.

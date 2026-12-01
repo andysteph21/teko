@@ -1,7 +1,8 @@
 "use client";
 
-// Formulaire d'invitation (A-08, panneau droit) — téléphone +241 + rôle,
-// RPC invite_admin. Superadmin uniquement (garde réelle en base).
+// Formulaire d'invitation (A-08, panneau droit) — adresse e-mail + rôle,
+// RPC invite_admin_email (1er décembre 2026 : vrais administrateurs par
+// adresse). Superadmin uniquement (garde réelle en base).
 
 import { TekoApiError } from "@teko/api-client";
 import type { DbEnum } from "@teko/types";
@@ -20,28 +21,28 @@ function inviteErrorMessage(caught: unknown): string {
     if (caught.code === "superadmin_only" || caught.code === "not_authorized") {
       return "Réservé au superadmin.";
     }
+    if (caught.code === "already_admin") return "Cette adresse fait déjà partie de l’équipe.";
     if (caught.code === "network") return "Connexion impossible. Vérifiez le réseau.";
   }
-  return "Invitation refusée. Vérifiez le numéro puis réessayez.";
+  return "Invitation refusée. Vérifiez l’adresse puis réessayez.";
 }
 
 export function InviteForm({ disabled }: { disabled: boolean }) {
-  const [national, setNational] = useState("");
+  const [email, setEmail] = useState("");
   const [role, setRole] = useState<DbEnum<"admin_role">>("ops");
   const [sent, setSent] = useState(false);
   const mutation = useInviteAdmin();
-  const digits = national.replace(/\s+/g, "");
-  const valid = /^\d{8,9}$/.test(digits);
+  const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setSent(false);
     mutation.mutate(
-      { phone: `+241${digits}`, role },
+      { email: email.trim().toLowerCase(), role },
       {
         onSuccess: () => {
           setSent(true);
-          setNational("");
+          setEmail("");
         },
       },
     );
@@ -53,7 +54,7 @@ export function InviteForm({ disabled }: { disabled: boolean }) {
       className="flex h-fit flex-col gap-3 rounded-[14px] border border-neutral-200 bg-neutral-0 p-4"
     >
       <h2 className="text-[13.5px] font-bold">Inviter un membre</h2>
-      <PhoneField national={national} onChange={setNational} disabled={disabled} />
+      <EmailField email={email} onChange={setEmail} disabled={disabled} />
       <RolePicker role={role} onChange={setRole} disabled={disabled} />
       <button
         type="submit"
@@ -71,40 +72,38 @@ export function InviteForm({ disabled }: { disabled: boolean }) {
         <p className="text-xs font-semibold text-error">{inviteErrorMessage(mutation.error)}</p>
       ) : null}
       <p className="rounded-[10px] bg-neutral-100 p-3 text-[11px] leading-relaxed text-neutral-500">
-        <strong className="text-neutral-700">Gardes en base :</strong> première connexion par OTP
-        sur ce numéro — aucun droit avant vérification. Seul un superadmin attribue ou retire un
-        rôle ; personne ne peut élever son propre rôle, et le dernier superadmin ne peut être ni
-        rétrogradé ni désactivé.
+        <strong className="text-neutral-700">Gardes en base :</strong> la personne se connecte sur
+        la page de connexion de la console avec un code reçu à cette adresse ; aucun droit avant
+        vérification. L’invitation expire après 7 jours. Seul un superadmin attribue ou retire un
+        rôle, et personne ne peut se retirer soi-même.
       </p>
     </form>
   );
 }
 
-interface PhoneFieldProps {
-  national: string;
+interface EmailFieldProps {
+  email: string;
   onChange: (value: string) => void;
   disabled: boolean;
 }
 
-function PhoneField({ national, onChange, disabled }: PhoneFieldProps) {
+function EmailField({ email, onChange, disabled }: EmailFieldProps) {
   return (
     <div>
-      <label className="mb-1.5 block text-xs font-semibold" htmlFor="invite-phone">
-        Numéro de téléphone
+      <label className="mb-1.5 block text-xs font-semibold" htmlFor="invite-email">
+        Adresse e-mail
       </label>
-      <div className="flex h-[42px] items-center gap-2 rounded-[10px] bg-neutral-100 px-3 text-sm">
-        <span className="border-r border-neutral-300 pr-2 text-[13px] font-semibold">🇬🇦 +241</span>
-        <input
-          id="invite-phone"
-          data-testid="invite-phone"
-          className="w-full bg-transparent outline-none"
-          inputMode="tel"
-          placeholder="0X XX XX XX"
-          disabled={disabled}
-          value={national}
-          onChange={(event) => onChange(event.target.value)}
-        />
-      </div>
+      <input
+        id="invite-email"
+        data-testid="invite-email"
+        type="email"
+        autoComplete="off"
+        className="h-[42px] w-full rounded-[10px] bg-neutral-100 px-3 text-sm outline-none"
+        placeholder="prenom@tekomove.com"
+        disabled={disabled}
+        value={email}
+        onChange={(event) => onChange(event.target.value)}
+      />
     </div>
   );
 }

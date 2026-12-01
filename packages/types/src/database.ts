@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "admin_invites": {
                   Row: {
-                    "accepted_at": string | null,"accepted_by": string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at": string,"expires_at": string,"id": string,"invited_by": string,"phone": string
+                    "accepted_at": string | null,"accepted_by": string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at": string,"expires_at": string,"id": string,"email": string | null,"invited_by": string,"phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"id"?: string,"invited_by": string,"phone": string
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"email"?: string | null,"id"?: string,"invited_by": string,"phone"?: string | null
                   }
                   Update: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role"?: Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string,"phone"?: string
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role"?: Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"email"?: string | null,"id"?: string,"invited_by"?: string,"phone"?: string | null
                   }
                   Relationships: [
                     {
@@ -1395,6 +1395,12 @@ isOneToOne: false
 "cancel_account_deletion":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"cancel_admin_invite":
+{ Args: { "p_invite": string }; Returns: undefined
+                           },
+"claim_admin_invite":
+{ Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["admin_role"] | null
+                           },
 "cancel_ride":
 { Args: { "p_reason"?: string,"p_ride": string,"p_status"?: Database["public"]['Enums']["ride_status"] }; Returns: {
               "accepted_at": string | null,
@@ -1645,10 +1651,29 @@ isOneToOne: false
 "accepted_by": string | null,
 "admin_role": Database["public"]['Enums']["admin_role"],
 "created_at": string,
+"email": string | null,
 "expires_at": string,
 "id": string,
 "invited_by": string,
-"phone": string
+"phone": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "admin_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"invite_admin_email":
+{ Args: { "p_email": string,"p_role": Database["public"]['Enums']["admin_role"] }; Returns: {
+              "accepted_at": string | null,
+"accepted_by": string | null,
+"admin_role": Database["public"]['Enums']["admin_role"],
+"created_at": string,
+"email": string | null,
+"expires_at": string,
+"id": string,
+"invited_by": string,
+"phone": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -1928,6 +1953,9 @@ isOneToOne: false
                            },
 "record_physical_verification":
 { Args: { "p_driver": string,"p_note": string }; Returns: undefined
+                           },
+"revoke_admin":
+{ Args: { "p_user": string }; Returns: undefined
                            },
 "register_push_device":
 { Args: { "p_offer_channel"?: boolean,"p_platform": string,"p_token": string,"p_user": string }; Returns: undefined

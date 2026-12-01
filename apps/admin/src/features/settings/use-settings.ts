@@ -4,11 +4,13 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  inviteAdmin,
+  cancelAdminInvite,
+  inviteAdminEmail,
   listAdminInvites,
   listAppConfig,
   listAuditLog,
   listProfiles,
+  revokeAdmin,
   updateAppConfig,
 } from "@teko/api-client";
 import type { DbEnum, Json } from "@teko/types";
@@ -47,9 +49,25 @@ export function useAdminInvites() {
 export function useInviteAdmin() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ phone, role }: { phone: string; role: DbEnum<"admin_role"> }) =>
-      inviteAdmin(supabase, phone, role),
+    mutationFn: ({ email, role }: { email: string; role: DbEnum<"admin_role"> }) =>
+      inviteAdminEmail(supabase, email, role),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-invites"] }),
+  });
+}
+
+export function useCancelAdminInvite() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (inviteId: string) => cancelAdminInvite(supabase, inviteId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-invites"] }),
+  });
+}
+
+export function useRevokeAdmin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (userId: string) => revokeAdmin(supabase, userId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-team"] }),
   });
 }
 
