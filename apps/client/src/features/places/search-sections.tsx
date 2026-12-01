@@ -18,11 +18,18 @@ const SAVED_KIND = {
   other: { letter: "★", labelKey: "places:recherche.favori" },
 } as const;
 
-export type PickPlace = (position: LonLat, label: string, landmarkId?: string) => void;
+/** `fromSearch` : repère trouvé par la recherche, il devient repère de
+ *  référence et l'affinage permet de placer le point exact à côté. */
+export type PickPlace = (
+  position: LonLat,
+  label: string,
+  landmarkId?: string,
+  fromSearch?: boolean,
+) => void;
 
 export interface SearchResultsProps {
   query: string;
-  results: TableRow<"landmarks">[];
+  results: TableRow<"teko_landmarks">[];
   distanceFor: (position: LonLat) => string | undefined;
   onPick: PickPlace;
   onPropose: () => void;
@@ -39,16 +46,17 @@ export function SearchResults({
   return (
     <>
       <Text style={styles.section}>{t("places:recherche.reperesProches")}</Text>
-      {results.map((row) => {
+      {results.map((row, index) => {
         const position = toLonLat(row.geom as GeomInput);
         return (
           <LandmarkResultRow
             key={row.id}
+            index={index + 1}
             name={row.name}
             query={query}
             subtitle={t("places:recherche.repereValide")}
             distanceText={distanceFor(position)}
-            onPress={() => onPick(position, row.name, row.id)}
+            onPress={() => onPick(position, row.name, row.id, true)}
             testID={`search-result-${row.id}`}
           />
         );

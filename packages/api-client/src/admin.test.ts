@@ -135,6 +135,8 @@ describe("finance (A-05)", () => {
     expect(client.eq).toHaveBeenCalledWith("business_day", "2026-08-25");
     await listPayments(client, "pending");
     expect(client.eq).toHaveBeenLastCalledWith("status", "pending");
+    await listPayments(client, "ambiguous", "moov");
+    expect(client.eq).toHaveBeenLastCalledWith("provider", "moov");
     const closer = tableClient(3);
     expect(await runDailyClose(closer)).toBe(3);
   });

@@ -20,7 +20,7 @@ interface MobileMoneyProvider {
 ```
 
 - **`AirtelProvider`** : implémentation REST/OAuth2 (voir `../integrations/airtel-money-evaluation.md`).
-- **`MoovProvider`** (futur) : implémentation SOAP/TLC, même interface.
+- **`MoovProvider`** : squelette en place depuis le 1er décembre 2026 (`supabase/functions/_shared/payments/moov.ts`), qui refuse tout paiement tant que l'API n'est pas branchée ; implémentation SOAP/TLC à venir, même interface.
 - Le reste du système ne connaît que `MobileMoneyProvider` → bascule/ajout transparent.
 
 ## 3. Intégration Airtel (rappel technique)
@@ -85,3 +85,43 @@ Règles :
 - **Sandbox Airtel** (`openapiuat.airtel.ga`) pour bout-en-bout avant activation prod.
 - Jeux de tests : succès, échec, ambigu/timeout, retry idempotent, callback rejoué, double encaissement, réconciliation.
 - Tests unitaires de `packages/core` (calcul prix, signes du `ledger`, clôture) **indépendants du fournisseur**.
+
+## 9. Brancher un opérateur (1er décembre 2026)
+
+Préparation Airtel Money + Moov Money : l'arrivée d'un opérateur réel est un branchement, pas un chantier.
+
+**Choix de l'opérateur.** `operators.ts` ramène le numéro au format national (9 chiffres) et le compare à une table de préfixes lue dans `PAYMENT_OPERATOR_PREFIXES` (JSON `{"airtel":[…],"moov":[…]}`). Les valeurs par défaut (Airtel 074/076/077, Moov 060/062/065/066) sont **à confirmer** auprès des opérateurs avant tout paiement réel. `providerForNumber()` renvoie le fournisseur de l'opérateur, ou `null` pour un numéro inconnu ; avec `PAYMENT_PROVIDER=mock`, le simulateur reste prioritaire.
+
+**Séquence d'un encaissement** (identique pour tout opérateur) :
+
+```mermaid
+sequenceDiagram
+  participant App as App (passager / chauffeur)
+  participant RPC as Postgres (RPC)
+  participant EF as Edge Function collect
+  participant Op as Opérateur (Airtel / Moov)
+  participant CB as Edge Function callback
+  participant Rec as payments-reconcile (cron)
+  App->>RPC: crée le paiement (statut initiated, partner_txn_id)
+  App->>EF: invoque l'encaissement
+  EF->>Op: collect(msisdn, montant, partner_txn_id)
+  Op-->>EF: accepté (pending) ou refus immédiat
+  Op-->>App: demande de confirmation USSD / PIN
+  Op->>CB: avis de paiement signé
+  CB->>CB: verifyCallback (signature) puis resolveOutcome
+  CB->>RPC: confirm_payment ou fail_payment (_shared/payments/apply.ts)
+  Rec->>Op: enquire(partner_txn_id) si toujours pending ou ambiguous
+  Rec->>RPC: confirm_payment ou fail_payment
+```
+
+Seuls `confirm_payment` et `fail_payment` changent un statut et écrivent au grand livre (règle du CLAUDE.md, vécu D-16).
+
+**Étapes pour brancher Moov** :
+
+1. Obtenir l'accord marchand, les URLs sandbox et production, les identifiants (coffre Infisical, jamais dans le dépôt).
+2. Implémenter les quatre méthodes de `MoovProvider` en ramenant chaque statut à `success`, `failed`, `pending` ou `ambiguous`, et authentifier l'avis de paiement.
+3. Ajouter `moov` à l'énumération `payment_method` et aux libellés de la console (la colonne `payments.provider` accepte déjà `moov`), puis brancher `providerForNumber()` dans les fonctions d'encaissement et de versement.
+4. Tests : succès, échec, ambigu, avis rejoué, double encaissement, réconciliation, comme pour Airtel.
+
+**Console Finance.** Les paiements se filtrent par opérateur et par statut, dont « À vérifier » (statut ambigu) pour la réconciliation.
+

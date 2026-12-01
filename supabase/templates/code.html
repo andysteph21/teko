@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- Code de connexion Teko (apps et console). Couleurs et polices tirées de
+     docs/design/design-tokens.json ; mise en page en tableaux et styles en
+     ligne pour les clients de messagerie. -->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>Votre code Teko</title>
+  </head>
+  <body style="margin: 0; padding: 0; background: #F9F9FB;">
+    <div style="display: none; max-height: 0; overflow: hidden;">Votre code Teko : {{ .Token }}</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: #F9F9FB;">
+      <tr>
+        <td align="center" style="padding: 32px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width: 480px; background: #FFFFFF; border: 1px solid #E0E0EA; border-radius: 20px; overflow: hidden;">
+            <tr>
+              <td style="background: #5A1A80; background-image: linear-gradient(135deg, #5A1A80 0%, #8C238A 100%); padding: 24px 28px;">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="width: 40px; height: 40px; border: 3px solid #FFFFFF; border-radius: 50%; text-align: center; vertical-align: middle; color: #FFFFFF; font-family: -apple-system, 'SF Pro Display', Roboto, 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 900; line-height: 40px;">T</td>
+                    <td style="padding-left: 12px; color: #FFFFFF; font-family: -apple-system, 'SF Pro Display', Roboto, 'Segoe UI', Arial, sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.3px;">Teko</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 28px 28px 8px; font-family: -apple-system, 'SF Pro Text', Roboto, 'Segoe UI', Arial, sans-serif;">
+                <h1 style="margin: 0 0 8px; color: #3D0F5C; font-size: 22px; font-weight: 700;">Votre code de connexion</h1>
+                <p style="margin: 0 0 20px; color: #4A4A60; font-size: 15px; line-height: 1.5;">Saisissez ce code dans l’application Teko ou sur la console pour vous connecter.</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding: 0 28px;">
+                <div style="background: #F5E6FF; border-radius: 16px; padding: 18px 12px; color: #3D0F5C; font-family: 'SF Mono', 'Roboto Mono', 'Courier New', monospace; font-size: 34px; font-weight: 700; letter-spacing: 10px; text-align: center;">{{ .Token }}</div>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 20px 28px 28px; font-family: -apple-system, 'SF Pro Text', Roboto, 'Segoe UI', Arial, sans-serif;">
+                <p style="margin: 0 0 6px; color: #6B6B80; font-size: 13px; line-height: 1.5;">Ce code expire dans 10 minutes et ne sert qu’une fois.</p>
+                <p style="margin: 0; color: #6B6B80; font-size: 13px; line-height: 1.5;">Vous n’avez rien demandé ? Ignorez ce message : sans ce code, personne ne peut se connecter à votre compte. L’équipe Teko ne vous demandera jamais ce code.</p>
+              </td>
+            </tr>
+          </table>
+          <p style="margin: 16px 0 0; color: #9090A8; font-family: -apple-system, Roboto, 'Segoe UI', Arial, sans-serif; font-size: 11px;">Teko · Libreville, Gabon · message automatique, ne pas répondre</p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

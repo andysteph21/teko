@@ -201,3 +201,15 @@ trop tardive : le hook le ferme maintenant avant d’appliquer le statut de
 course. Le nouvel ordre est testé et le parcours signé réussit sur OPPO.
 Les SHA et les limites exactes des deux builds GPS sont dans l’audit A20/A21 ;
 la validation terrain et l’endurance sur batterie restent à réaliser.
+
+### Décision du 29 novembre 2026 — secrets dans un coffre Infisical
+
+Le porteur garde les secrets du projet dans un coffre Infisical, projet « Teko », un environnement par palier ; l’alpha utilise l’environnement `staging` (« Staging »), déjà présent dans le projet. Les outils de déploiement lisent un réglage privé dans l’environnement, injecté le temps de la commande par `infisical run --env=staging -- …`, et ne retombent sur le fichier privé de `.local/` que si aucune variable n’est fournie. Un réglage fourni à moitié par l’environnement est refusé : pas de mélange entre coffre et fichier.
+
+- Premier périmètre : relais SMTP (`TEKO_SMTP_HOST`, `TEKO_SMTP_PORT`, `TEKO_SMTP_USER`, `TEKO_SMTP_PASS`, `TEKO_SMTP_SENDER`) et connexion Google (`TEKO_GOOGLE_CLIENT_ID`, `TEKO_GOOGLE_SECRET`), lus par `tools/alpha-remote/private-settings.mjs`. Contrôle : `node tools/alpha-remote/check-private-settings.mjs`.
+- Le VPS n’accède pas au coffre : il reçoit la configuration générée, comme avant.
+- Reste ouvert : migrer les secrets déjà en fichiers (clé SSH de déploiement, clé de signature Android, compte de service Firebase, jeton Expo, secrets des fonctions, comptes de test). À faire hors d’une préparation de déploiement, car cela touche les scripts de construction et de mise en ligne.
+
+### Décision du 1er décembre 2026 — un ARCHITECTURE.md par app et par package
+
+Demande du porteur : principes de code cohérents et documentés dans chaque projet. Chaque app (`apps/*`) et chaque package (`packages/*`) reçoit un `ARCHITECTURE.md` court : rôle, couches (domaine pur, services, interface, adaptateurs), imports permis, où ranger un nouveau fichier, exceptions héritées à migrer. Il se met à jour dans la même PR que le code qui le contredit. Rédigés au fil du travail, app par app : console d’administration d’abord (`apps/admin/ARCHITECTURE.md`), puis chauffeur, puis client. Une règle d’imports par couche vérifiée en CI suivra quand les trois apps auront le leur.

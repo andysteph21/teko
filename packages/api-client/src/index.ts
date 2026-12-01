@@ -7,6 +7,7 @@ export {
   restoreAccountIfDeletionPending,
   touchLastSeen,
   type UpdateProfileInput,
+  updateContactPhone,
   updateProfile,
 } from "./account";
 export {
@@ -39,14 +40,44 @@ export {
   validateLandmarkProposal,
   validateRoadProposal,
 } from "./admin";
-export { listAlphaInvites, setAlphaInvite } from "./alpha-invites";
-export { type Session, signInWithPhoneOtp, signOut, verifyPhoneOtp } from "./auth";
+export {
+  cancelAdminInvite,
+  claimAdminInvite,
+  inviteAdminEmail,
+  revokeAdmin,
+} from "./admin-team";
+export { listAlphaInvites, setAlphaInvite, setAlphaInviteEmail } from "./alpha-invites";
+export {
+  completeOAuthSignIn,
+  googleSignInUrl,
+  normalizeEmail,
+  type Session,
+  signInWithEmailOtp,
+  signInWithPhoneOtp,
+  signOut,
+  verifyEmailOtp,
+  verifyPhoneOtp,
+} from "./auth";
 export {
   type CreateTekoClientOptions,
   createTekoClient,
   type SessionStorage,
   type TekoClient,
 } from "./client";
+export {
+  completeDelivery,
+  DELIVERY_PROOF_BUCKET,
+  type DeliveryOutcome,
+  deliveryCode,
+  deliveryProofPath,
+  getRideParcel,
+  type ParcelInput,
+  type ParcelSize,
+  type RideParcel,
+  requestDelivery,
+  setDeliveryEnabled,
+  uploadDeliveryProof,
+} from "./deliveries";
 export {
   driverHeartbeat,
   driverOffline,
@@ -77,6 +108,15 @@ export {
 } from "./finance";
 export { cachedRideHistory, type RideHistoryCache } from "./history-cache";
 export {
+  LANDMARK_PHOTO_BUCKET,
+  LANDMARK_PROPOSAL_PHOTO_BUCKET,
+  landmarkPhotoUrl,
+  landmarkProposalPhotoUrl,
+  landmarkPublicPhotoPath,
+  publishLandmarkPhoto,
+  uploadLandmarkPhoto,
+} from "./landmark-photos";
+export {
   approveManualReceipt,
   getFinanceProofUrl,
   listCancellationClaims,
@@ -96,15 +136,20 @@ export {
   subscribeNotifications,
 } from "./notifications";
 export {
+  landmarkNames,
+  landmarkPositions,
   listMyLandmarkProposals,
   listSavedPlaces,
   searchLandmarksByName,
 } from "./places";
 export {
   createRealtimePositionsChannel,
+  latestRidePosition,
   type PositionsChannel,
   type RealtimePositionsOptions,
   type RidePositionEvent,
+  rideClientPosition,
+  setRideClientPosition,
   type Unsubscribe,
 } from "./positions";
 export { getRideQuote, quoteRoute, type RideQuote, requestQuotedRide } from "./quotes";
@@ -130,6 +175,26 @@ export {
   startRide,
 } from "./rides";
 export {
+  listPendingRoads,
+  type PendingRoad,
+  type RecordedRoadInput,
+  recordAdminRoad,
+} from "./roads";
+export {
+  acceptedRouteChange,
+  arriveStop,
+  getRouteChangeQuote,
+  latestRouteChange,
+  leaveStop,
+  listRideStops,
+  type RideStop,
+  type RouteChange,
+  type RoutePlace,
+  requestRouteChange,
+  respondRouteChange,
+  routeChangeRoute,
+} from "./route-changes";
+export {
   createTripShare,
   getSharedTrip,
   type ReportIncidentInput,
@@ -137,4 +202,12 @@ export {
   type SharedTripView,
 } from "./safety";
 export { getSessionIdentity, type SessionIdentity } from "./session-identity";
+export {
+  type ServiceAvailability,
+  type SharedTripProgress,
+  type SharedTripStop,
+  serviceAvailability,
+  setSharedRides,
+  sharedTripProgress,
+} from "./shared-rides";
 export { reopenVehicleReview, updateReviewedVehicle } from "./vehicle-review";

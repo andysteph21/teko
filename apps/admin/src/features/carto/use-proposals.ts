@@ -6,8 +6,10 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  landmarkProposalPhotoUrl,
   listLandmarkProposals,
   listRoadProposals,
+  publishLandmarkPhoto,
   validateLandmarkProposal,
   validateRoadProposal,
 } from "@teko/api-client";
@@ -53,6 +55,11 @@ export function useReviewProposal() {
   return useMutation({
     mutationFn: async ({ item, accept }: ReviewInput) => {
       if (item.kind === "landmark") {
+        // Photo privée jusqu'ici : copiée dans le bucket public juste avant
+        // la validation, que le backend refuse sans cette copie.
+        if (accept && item.photoPath) {
+          await publishLandmarkPhoto(supabase, item.id, item.photoPath);
+        }
         await validateLandmarkProposal(supabase, item.id, accept);
       } else {
         await validateRoadProposal(supabase, item.id, accept);
@@ -62,5 +69,15 @@ export function useReviewProposal() {
       queryClient.invalidateQueries({ queryKey: ["carto"] });
       queryClient.invalidateQueries({ queryKey: ["nav-badges"] });
     },
+  });
+}
+
+/** URL signée (10 min) de la photo privée d'une proposition de repère. */
+export function useProposalPhoto(photoPath: string | null) {
+  return useQuery({
+    queryKey: ["carto", "photo", photoPath],
+    queryFn: () => landmarkProposalPhotoUrl(supabase, photoPath ?? ""),
+    enabled: photoPath !== null,
+    staleTime: 5 * 60_000,
   });
 }

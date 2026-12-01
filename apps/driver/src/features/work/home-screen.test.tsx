@@ -7,9 +7,10 @@ jest.mock("../../lib/location-service", () => ({
 }));
 
 // D-09 : solde du jour + toggle hors ligne/en ligne (heartbeat), permission
-// localisation demandée au premier passage en ligne (bandeau si refus/GPS
+// localisation demandée à l'accueil et vérifiée au passage en ligne (bandeau si refus/GPS
 // muet), modal d'offre D-10 (accepter → navigation course), état suspendu.
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { formatXaf } from "@teko/core";
 import { act, render, screen, userEvent, waitFor } from "@testing-library/react-native";
 import { Linking } from "react-native";
@@ -18,6 +19,18 @@ const mockHeartbeat = jest.fn();
 const mockGetMyDriver = jest.fn();
 const mockDriverBalance = jest.fn();
 const mockListPendingOffers = jest.fn();
+const mockListPendingRoads = jest.fn(async (..._args: unknown[]) => [
+  {
+    id: "road-1",
+    geom: {
+      type: "LineString",
+      coordinates: [
+        [9.45, 0.4],
+        [9.46, 0.41],
+      ],
+    },
+  },
+]);
 const mockOfferDetails = jest.fn();
 const mockRespondOffer = jest.fn();
 const mockSubscribeNotifications = jest.fn();
@@ -27,6 +40,7 @@ jest.mock("@teko/api-client", () => ({
   getMyDriver: (...args: unknown[]) => mockGetMyDriver(...args),
   driverBalance: (...args: unknown[]) => mockDriverBalance(...args),
   listPendingOffers: (...args: unknown[]) => mockListPendingOffers(...args),
+  listPendingRoads: (...args: unknown[]) => mockListPendingRoads(...args),
   offerDetails: (...args: unknown[]) => mockOfferDetails(...args),
   respondOffer: (...args: unknown[]) => mockRespondOffer(...args),
   subscribeNotifications: (...args: unknown[]) => mockSubscribeNotifications(...args),
@@ -76,7 +90,7 @@ jest.mock("expo-location", () => ({
   getForegroundPermissionsAsync: (...args: unknown[]) => mockGetPermissions(...args),
   requestForegroundPermissionsAsync: (...args: unknown[]) => mockRequestPermissions(...args),
   getCurrentPositionAsync: (...args: unknown[]) => mockGetPosition(...args),
-  Accuracy: { Balanced: 3 },
+  Accuracy: { Balanced: 3, High: 4 },
 }));
 jest.mock("react-native-safe-area-context", () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -94,6 +108,19 @@ jest.mock("react-native-svg", () => {
 });
 
 import DriverHome from "../../../app/(main)/home";
+
+// L'app fournit un QueryClient à la racine (app/_layout.tsx) ; un neuf par test.
+function renderHome() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false, gcTime: Number.POSITIVE_INFINITY } },
+  });
+  return render(
+    <QueryClientProvider client={client}>
+      <DriverHome />
+    </QueryClientProvider>,
+  );
+}
+
 import { useWorkStore } from "./store";
 
 const OFFER = {
@@ -153,16 +180,40 @@ beforeEach(() => {
 
 describe("D-09 Accueil", () => {
   it("affiche le solde du jour et l'état hors ligne", async () => {
-    render(<DriverHome />);
+    renderHome();
 
     expect(await screen.findByText(`+${formatXaf(12_500)}`)).toBeOnTheScreen();
     expect(screen.getByText("Hors ligne")).toBeOnTheScreen();
     expect(mockHeartbeat).not.toHaveBeenCalled();
   });
 
+  it("charge les routes en attente de validation pour la carte (hors mode éco)", async () => {
+    renderHome();
+    await waitFor(() => expect(mockListPendingRoads).toHaveBeenCalled());
+  });
+
+  it("demande le GPS dès l'accueil puis actualise la position sans mettre le chauffeur en ligne", async () => {
+    const user = userEvent.setup();
+    const undetermined = { status: "undetermined", canAskAgain: true };
+    mockGetPermissions.mockResolvedValueOnce(undetermined).mockResolvedValueOnce(undetermined);
+    renderHome();
+    await waitFor(() =>
+      expect(useWorkStore.getState().devicePosition).toEqual({ lon: 9.45, lat: 0.4 }),
+    );
+    expect(mockRequestPermissions).toHaveBeenCalledTimes(1);
+
+    mockGetPosition.mockResolvedValue({ coords: { longitude: 9.47, latitude: 0.41 } });
+    await user.press(screen.getByTestId("gps-recenter"));
+    await waitFor(() =>
+      expect(useWorkStore.getState().devicePosition).toEqual({ lon: 9.47, lat: 0.41 }),
+    );
+    expect(mockGetPosition).toHaveBeenLastCalledWith({ accuracy: 4 });
+    expect(mockHeartbeat).not.toHaveBeenCalled();
+  });
+
   it("toggle en ligne → heartbeat immédiat avec la position GPS", async () => {
     const user = userEvent.setup();
-    render(<DriverHome />);
+    renderHome();
     await screen.findByTestId("online-toggle");
 
     await user.press(screen.getByTestId("online-toggle"));
@@ -176,7 +227,7 @@ describe("D-09 Accueil", () => {
   it("suspendu : bandeau explicite, toggle inopérant", async () => {
     mockGetMyDriver.mockResolvedValue({ id: "drv-1", is_active: false, kyc_status: "validated" });
     const user = userEvent.setup();
-    render(<DriverHome />);
+    renderHome();
 
     expect(await screen.findByTestId("suspended-banner")).toBeOnTheScreen();
     await user.press(screen.getByTestId("online-toggle"));
@@ -194,7 +245,7 @@ describe("D-09 Permission localisation", () => {
       return { status: "granted", canAskAgain: true };
     });
     const user = userEvent.setup();
-    render(<DriverHome />);
+    renderHome();
 
     await user.press(await screen.findByTestId("online-toggle"));
 
@@ -210,7 +261,7 @@ describe("D-09 Permission localisation", () => {
     mockGetPermissions.mockResolvedValue({ status: "undetermined", canAskAgain: true });
     mockRequestPermissions.mockResolvedValue({ status: "denied", canAskAgain: true });
     const user = userEvent.setup();
-    render(<DriverHome />);
+    renderHome();
 
     await user.press(await screen.findByTestId("online-toggle"));
 
@@ -225,7 +276,7 @@ describe("D-09 Permission localisation", () => {
     mockGetPermissions.mockResolvedValue({ status: "undetermined", canAskAgain: true });
     mockRequestPermissions.mockResolvedValue({ status: "denied", canAskAgain: false });
     const user = userEvent.setup();
-    render(<DriverHome />);
+    renderHome();
 
     await user.press(await screen.findByTestId("online-toggle"));
 
@@ -238,7 +289,7 @@ describe("D-09 Permission localisation", () => {
     mockGetPermissions.mockResolvedValue({ status: "denied", canAskAgain: false });
     const openSettings = jest.spyOn(Linking, "openSettings").mockResolvedValue(undefined as never);
     const user = userEvent.setup();
-    render(<DriverHome />);
+    renderHome();
 
     await user.press(await screen.findByTestId("online-toggle"));
 
@@ -253,7 +304,7 @@ describe("D-09 Permission localisation", () => {
   it("permission accordée mais GPS muet : reste hors ligne avec bandeau « Position introuvable »", async () => {
     mockGetPosition.mockRejectedValue(new Error("gps off"));
     const user = userEvent.setup();
-    render(<DriverHome />);
+    renderHome();
 
     await user.press(await screen.findByTestId("online-toggle"));
 
@@ -269,7 +320,7 @@ describe("D-09 Permission localisation", () => {
 describe("D-10 Demande de course", () => {
   it("rattrape une offre arrivée entre la lecture initiale et l'ouverture du canal", async () => {
     const user = userEvent.setup();
-    render(<DriverHome />);
+    renderHome();
     await user.press(await screen.findByTestId("online-toggle"));
     await waitFor(() => expect(mockSubscribeNotifications).toHaveBeenCalled());
     expect(screen.queryByTestId("offer-modal")).toBeNull();
@@ -280,10 +331,21 @@ describe("D-10 Demande de course", () => {
     expect(await screen.findByTestId("offer-modal")).toBeOnTheScreen();
     expect(mockRespondOffer).not.toHaveBeenCalled();
   });
+  it("sans événement temps réel ni push, l'interrogation périodique affiche la proposition", async () => {
+    const user = userEvent.setup();
+    renderHome();
+    await user.press(await screen.findByTestId("online-toggle"));
+    await waitFor(() => expect(mockSubscribeNotifications).toHaveBeenCalled());
+    expect(screen.queryByTestId("offer-modal")).toBeNull();
+    mockListPendingOffers.mockResolvedValue([
+      { id: "off-1", expires_at: new Date(Date.now() + 30_000).toISOString() },
+    ]);
+    expect(await screen.findByTestId("offer-modal", {}, { timeout: 8000 })).toBeOnTheScreen();
+  }, 12_000);
   it("notification ride_offer → modal avec le net en grand, accepter → course", async () => {
     mockRespondOffer.mockResolvedValue({ id: "ride-9", status: "accepted" });
     const user = userEvent.setup();
-    render(<DriverHome />);
+    renderHome();
     await screen.findByTestId("online-toggle");
     await user.press(screen.getByTestId("online-toggle"));
     await waitFor(() => expect(mockSubscribeNotifications).toHaveBeenCalled());
@@ -305,7 +367,7 @@ describe("D-10 Demande de course", () => {
       new TekoApiError("offer_already_handled", "Offre déjà traitée"),
     );
     const user = userEvent.setup();
-    render(<DriverHome />);
+    renderHome();
     await screen.findByTestId("online-toggle");
     await user.press(screen.getByTestId("online-toggle"));
     await waitFor(() => expect(mockSubscribeNotifications).toHaveBeenCalled());
@@ -324,7 +386,7 @@ describe("D-10 Demande de course", () => {
 
 it("le refus des notifications empêche la présence serveur du chauffeur", async () => {
   mockRegisterPush.mockResolvedValue("denied");
-  render(<DriverHome />);
+  renderHome();
   const user = userEvent.setup();
   await screen.findByTestId("online-toggle");
   await user.press(screen.getByTestId("online-toggle"));

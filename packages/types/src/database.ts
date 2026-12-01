@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "admin_invites": {
                   Row: {
-                    "accepted_at": string | null,"accepted_by": string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at": string,"expires_at": string,"id": string,"invited_by": string,"phone": string
+                    "accepted_at": string | null,"accepted_by": string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at": string,"expires_at": string,"id": string,"email": string | null,"invited_by": string,"phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"id"?: string,"invited_by": string,"phone": string
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"email"?: string | null,"id"?: string,"invited_by": string,"phone"?: string | null
                   }
                   Update: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role"?: Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string,"phone"?: string
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role"?: Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"email"?: string | null,"id"?: string,"invited_by"?: string,"phone"?: string | null
                   }
                   Relationships: [
                     {
@@ -51,14 +51,14 @@ isOneToOne: false
                   ]
                 },"alpha_invites": {
                   Row: {
-                    "created_at": string,"id": string,"invited_by": string | null,"is_active": boolean,"phone": string,"role": string,"updated_at": string
+                    "created_at": string,"email": string | null,"id": string,"invited_by": string | null,"is_active": boolean,"phone": string | null,"role": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"invited_by"?: string | null,"is_active"?: boolean,"phone": string,"role": string,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"id"?: string,"invited_by"?: string | null,"is_active"?: boolean,"phone"?: string | null,"role": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"invited_by"?: string | null,"is_active"?: boolean,"phone"?: string,"role"?: string,"updated_at"?: string
+                    "created_at"?: string,"email"?: string | null,"id"?: string,"invited_by"?: string | null,"is_active"?: boolean,"phone"?: string | null,"role"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -201,16 +201,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"devices": {
+                },"device_accounts": {
                   Row: {
-                    "created_at": string,"id": string,"last_seen": string,"platform": string,"push_token": string,"session_id": string | null,"user_id": string
+                    "first_seen": string,"push_token": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: string,"last_seen"?: string,"platform": string,"push_token": string,"session_id"?: string | null,"user_id": string
+                    "first_seen"?: string,"push_token": string,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"last_seen"?: string,"platform"?: string,"push_token"?: string,"session_id"?: string | null,"user_id"?: string
+                    "first_seen"?: string,"push_token"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "device_accounts_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"devices": {
+                  Row: {
+                    "created_at": string,"id": string,"last_seen": string,"offer_channel": boolean,"platform": string,"push_token": string,"session_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"last_seen"?: string,"offer_channel"?: boolean,"platform": string,"push_token": string,"session_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"last_seen"?: string,"offer_channel"?: boolean,"platform"?: string,"push_token"?: string,"session_id"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -269,14 +289,14 @@ isOneToOne: true
                   ]
                 },"drivers": {
                   Row: {
-                    "categories": (Database["public"]['Enums']["vehicle_category"])[],"created_at": string,"current_balance_cache": number,"deactivated_reason": string | null,"gps_consent": boolean,"id": string,"is_active": boolean,"kyc_status": Database["public"]['Enums']["kyc_status"],"payout_msisdn": string | null,"physical_verified_at": string | null,"physical_verified_by": string | null,"rating_avg": number,"updated_at": string,"vehicle_locked_at": string | null
+                    "categories": (Database["public"]['Enums']["vehicle_category"])[],"created_at": string,"current_balance_cache": number,"deactivated_reason": string | null,"delivery_enabled": boolean,"gps_consent": boolean,"id": string,"is_active": boolean,"kyc_status": Database["public"]['Enums']["kyc_status"],"payout_msisdn": string | null,"physical_verified_at": string | null,"physical_verified_by": string | null,"rating_avg": number,"shared_enabled": boolean,"updated_at": string,"vehicle_locked_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "categories"?: (Database["public"]['Enums']["vehicle_category"])[],"created_at"?: string,"current_balance_cache"?: number,"deactivated_reason"?: string | null,"gps_consent"?: boolean,"id": string,"is_active"?: boolean,"kyc_status"?: Database["public"]['Enums']["kyc_status"],"payout_msisdn"?: string | null,"physical_verified_at"?: string | null,"physical_verified_by"?: string | null,"rating_avg"?: number,"updated_at"?: string,"vehicle_locked_at"?: string | null
+                    "categories"?: (Database["public"]['Enums']["vehicle_category"])[],"created_at"?: string,"current_balance_cache"?: number,"deactivated_reason"?: string | null,"delivery_enabled"?: boolean,"gps_consent"?: boolean,"id": string,"is_active"?: boolean,"kyc_status"?: Database["public"]['Enums']["kyc_status"],"payout_msisdn"?: string | null,"physical_verified_at"?: string | null,"physical_verified_by"?: string | null,"rating_avg"?: number,"shared_enabled"?: boolean,"updated_at"?: string,"vehicle_locked_at"?: string | null
                   }
                   Update: {
-                    "categories"?: (Database["public"]['Enums']["vehicle_category"])[],"created_at"?: string,"current_balance_cache"?: number,"deactivated_reason"?: string | null,"gps_consent"?: boolean,"id"?: string,"is_active"?: boolean,"kyc_status"?: Database["public"]['Enums']["kyc_status"],"payout_msisdn"?: string | null,"physical_verified_at"?: string | null,"physical_verified_by"?: string | null,"rating_avg"?: number,"updated_at"?: string,"vehicle_locked_at"?: string | null
+                    "categories"?: (Database["public"]['Enums']["vehicle_category"])[],"created_at"?: string,"current_balance_cache"?: number,"deactivated_reason"?: string | null,"delivery_enabled"?: boolean,"gps_consent"?: boolean,"id"?: string,"is_active"?: boolean,"kyc_status"?: Database["public"]['Enums']["kyc_status"],"payout_msisdn"?: string | null,"physical_verified_at"?: string | null,"physical_verified_by"?: string | null,"rating_avg"?: number,"shared_enabled"?: boolean,"updated_at"?: string,"vehicle_locked_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -353,21 +373,21 @@ isOneToOne: false
                   ]
                 },"landmark_proposals": {
                   Row: {
-                    "aliases": (string)[],"category": Database["public"]['Enums']["landmark_category"],"created_at": string,"geom": unknown,"id": string,"landmark_id": string | null,"name": string,"photo_url": string | null,"proposed_by": string | null,"reviewed_by": string | null,"role": Database["public"]['Enums']["user_role"] | null,"status": Database["public"]['Enums']["geo_status"]
+                    "aliases": (string)[],"category": Database["public"]['Enums']["landmark_category"],"created_at": string,"geom": unknown,"id": string,"landmark_id": string | null,"name": string,"photo_path": string | null,"photo_url": string | null,"proposed_by": string | null,"reviewed_by": string | null,"role": Database["public"]['Enums']["user_role"] | null,"status": Database["public"]['Enums']["geo_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom": unknown,"id"?: string,"landmark_id"?: string | null,"name": string,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
+                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom": unknown,"id"?: string,"landmark_id"?: string | null,"name": string,"photo_path"?: string | null,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
                   }
                   Update: {
-                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom"?: unknown,"id"?: string,"landmark_id"?: string | null,"name"?: string,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
+                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom"?: unknown,"id"?: string,"landmark_id"?: string | null,"name"?: string,"photo_path"?: string | null,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
                   }
                   Relationships: [
                     {
       foreignKeyName: "landmark_proposals_landmark_id_fkey"
       columns: ["landmark_id"]
 isOneToOne: false
-      referencedRelation: "landmarks"
+      referencedRelation: "teko_landmarks"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "landmark_proposals_proposed_by_fkey"
@@ -380,38 +400,6 @@ isOneToOne: false
       columns: ["reviewed_by"]
 isOneToOne: false
       referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    }
-                  ]
-                },"landmarks": {
-                  Row: {
-                    "aliases": (string)[],"category": Database["public"]['Enums']["landmark_category"],"created_at": string,"created_by": string | null,"geom": unknown,"id": string,"name": string,"photo_url": string | null,"provenance": Database["public"]['Enums']["geo_provenance"],"salience": number,"source": Database["public"]['Enums']["geo_source"],"status": Database["public"]['Enums']["geo_status"],"updated_at": string,"usage_count": number,"validated_by": string | null,"zone_id": string | null
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"created_by"?: string | null,"geom": unknown,"id"?: string,"name": string,"photo_url"?: string | null,"provenance"?: Database["public"]['Enums']["geo_provenance"],"salience"?: number,"source"?: Database["public"]['Enums']["geo_source"],"status"?: Database["public"]['Enums']["geo_status"],"updated_at"?: string,"usage_count"?: number,"validated_by"?: string | null,"zone_id"?: string | null
-                  }
-                  Update: {
-                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"created_by"?: string | null,"geom"?: unknown,"id"?: string,"name"?: string,"photo_url"?: string | null,"provenance"?: Database["public"]['Enums']["geo_provenance"],"salience"?: number,"source"?: Database["public"]['Enums']["geo_source"],"status"?: Database["public"]['Enums']["geo_status"],"updated_at"?: string,"usage_count"?: number,"validated_by"?: string | null,"zone_id"?: string | null
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "landmarks_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "landmarks_validated_by_fkey"
-      columns: ["validated_by"]
-isOneToOne: false
-      referencedRelation: "profiles"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "landmarks_zone_id_fkey"
-      columns: ["zone_id"]
-isOneToOne: false
-      referencedRelation: "zones"
       referencedColumns: ["id"]
     }
                   ]
@@ -523,6 +511,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"osm_places": {
+                  Row: {
+                    "active": boolean,"category": Database["public"]['Enums']["landmark_category"],"created_at": string,"first_seen_at": string,"geom": unknown,"id": string,"last_seen_at": string,"name": string,"osm_ref": string,"salience": number,"status": Database["public"]['Enums']["geo_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"first_seen_at"?: string,"geom": unknown,"id"?: string,"last_seen_at"?: string,"name": string,"osm_ref": string,"salience"?: number,"status"?: Database["public"]['Enums']["geo_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"first_seen_at"?: string,"geom"?: unknown,"id"?: string,"last_seen_at"?: string,"name"?: string,"osm_ref"?: string,"salience"?: number,"status"?: Database["public"]['Enums']["geo_status"],"updated_at"?: string
+                  }
+                  Relationships: [
+
+                  ]
                 },"payments": {
                   Row: {
                     "amount": number,"created_at": string,"currency": string,"direction": Database["public"]['Enums']["payment_direction"],"driver_id": string | null,"id": string,"kind": Database["public"]['Enums']["payment_kind"],"partner_txn_id": string,"provider": string,"provider_txn_id": string | null,"raw": NonNullable<Json>,"ride_id": string | null,"status": Database["public"]['Enums']["payment_status"],"updated_at": string
@@ -577,14 +579,14 @@ isOneToOne: true
                   ]
                 },"pricing_rules": {
                   Row: {
-                    "base_fare": number,"category": Database["public"]['Enums']["vehicle_category"],"created_at": string,"created_by": string | null,"id": string,"min_fare": number,"multipliers": NonNullable<Json>,"per_km": number,"per_min": number,"valid_from": string,"zone_id": string | null
+                    "base_fare": number,"category": Database["public"]['Enums']["vehicle_category"],"created_at": string,"created_by": string | null,"id": string,"max_fare": number | null,"min_fare": number,"multipliers": NonNullable<Json>,"per_km": number,"per_min": number,"service_type": string,"valid_from": string,"zone_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "base_fare"?: number,"category": Database["public"]['Enums']["vehicle_category"],"created_at"?: string,"created_by"?: string | null,"id"?: string,"min_fare"?: number,"multipliers"?: NonNullable<Json>,"per_km"?: number,"per_min"?: number,"valid_from"?: string,"zone_id"?: string | null
+                    "base_fare"?: number,"category": Database["public"]['Enums']["vehicle_category"],"created_at"?: string,"created_by"?: string | null,"id"?: string,"max_fare"?: number | null,"min_fare"?: number,"multipliers"?: NonNullable<Json>,"per_km"?: number,"per_min"?: number,"service_type"?: string,"valid_from"?: string,"zone_id"?: string | null
                   }
                   Update: {
-                    "base_fare"?: number,"category"?: Database["public"]['Enums']["vehicle_category"],"created_at"?: string,"created_by"?: string | null,"id"?: string,"min_fare"?: number,"multipliers"?: NonNullable<Json>,"per_km"?: number,"per_min"?: number,"valid_from"?: string,"zone_id"?: string | null
+                    "base_fare"?: number,"category"?: Database["public"]['Enums']["vehicle_category"],"created_at"?: string,"created_by"?: string | null,"id"?: string,"max_fare"?: number | null,"min_fare"?: number,"multipliers"?: NonNullable<Json>,"per_km"?: number,"per_min"?: number,"service_type"?: string,"valid_from"?: string,"zone_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -673,6 +675,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"ride_client_positions": {
+                  Row: {
+                    "geom": unknown,"recorded_at": string,"ride_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "geom": unknown,"recorded_at"?: string,"ride_id": string
+                  }
+                  Update: {
+                    "geom"?: unknown,"recorded_at"?: string,"ride_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ride_client_positions_ride_id_fkey"
+      columns: ["ride_id"]
+isOneToOne: true
+      referencedRelation: "rides"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"ride_events": {
                   Row: {
                     "actor": string | null,"at": string,"id": number,"meta": NonNullable<Json>,"ride_id": string,"type": string
@@ -751,16 +773,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"ride_quotes": {
+                },"ride_parcels": {
                   Row: {
-                    "category": Database["public"]['Enums']["vehicle_category"],"client_id": string,"created_at": string,"dest_geom": unknown,"distance_m": number,"duration_s": number,"expires_at": string,"id": string,"origin_geom": unknown,"price": number,"ride_id": string | null,"route_shape": string
+                    "created_at": string,"delivered_at": string | null,"description": string,"erased_at": string | null,"photo_path": string | null,"recipient_name": string,"recipient_phone": string,"ride_id": string,"size": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category": Database["public"]['Enums']["vehicle_category"],"client_id": string,"created_at"?: string,"dest_geom": unknown,"distance_m": number,"duration_s": number,"expires_at": string,"id"?: string,"origin_geom": unknown,"price": number,"ride_id"?: string | null,"route_shape": string
+                    "created_at"?: string,"delivered_at"?: string | null,"description": string,"erased_at"?: string | null,"photo_path"?: string | null,"recipient_name": string,"recipient_phone": string,"ride_id": string,"size": string
                   }
                   Update: {
-                    "category"?: Database["public"]['Enums']["vehicle_category"],"client_id"?: string,"created_at"?: string,"dest_geom"?: unknown,"distance_m"?: number,"duration_s"?: number,"expires_at"?: string,"id"?: string,"origin_geom"?: unknown,"price"?: number,"ride_id"?: string | null,"route_shape"?: string
+                    "created_at"?: string,"delivered_at"?: string | null,"description"?: string,"erased_at"?: string | null,"photo_path"?: string | null,"recipient_name"?: string,"recipient_phone"?: string,"ride_id"?: string,"size"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ride_parcels_ride_id_fkey"
+      columns: ["ride_id"]
+isOneToOne: true
+      referencedRelation: "rides"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ride_quotes": {
+                  Row: {
+                    "category": Database["public"]['Enums']["vehicle_category"],"client_id": string,"created_at": string,"dest_geom": unknown,"distance_m": number,"duration_s": number,"expires_at": string,"id": string,"origin_geom": unknown,"price": number,"ride_id": string | null,"route_shape": string,"seats": number,"service_type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category": Database["public"]['Enums']["vehicle_category"],"client_id": string,"created_at"?: string,"dest_geom": unknown,"distance_m": number,"duration_s": number,"expires_at": string,"id"?: string,"origin_geom": unknown,"price": number,"ride_id"?: string | null,"route_shape": string,"seats"?: number,"service_type"?: string
+                  }
+                  Update: {
+                    "category"?: Database["public"]['Enums']["vehicle_category"],"client_id"?: string,"created_at"?: string,"dest_geom"?: unknown,"distance_m"?: number,"duration_s"?: number,"expires_at"?: string,"id"?: string,"origin_geom"?: unknown,"price"?: number,"ride_id"?: string | null,"route_shape"?: string,"seats"?: number,"service_type"?: string
                   }
                   Relationships: [
                     {
@@ -777,16 +819,68 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"rides": {
+                },"ride_route_changes": {
                   Row: {
-                    "accepted_at": string | null,"arrived_at": string | null,"cancel_reason": string | null,"category": Database["public"]['Enums']["vehicle_category"],"client_id": string,"completed_at": string | null,"created_at": string,"dest_geom": unknown,"dest_hint": string | null,"dest_landmark_id": string | null,"distance_est_m": number | null,"driver_id": string | null,"duration_est_s": number | null,"id": string,"meeting_landmark_id": string | null,"origin_geom": unknown,"origin_hint": string | null,"origin_landmark_id": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"pin_code": string | null,"price_est": number | null,"price_final": number | null,"scheduled_at": string | null,"started_at": string | null,"status": Database["public"]['Enums']["ride_status"],"updated_at": string
+                    "client_id": string,"created_at": string,"dest_geom": unknown,"dest_hint": string | null,"dest_landmark_id": string | null,"driven_m": number,"driver_id": string,"expires_at": string,"id": string,"new_price": number,"old_price": number,"remaining_m": number,"remaining_s": number,"requested_at": string | null,"respond_by": string | null,"responded_at": string | null,"ride_id": string,"route_shape": string,"status": string,"stops": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string | null,"arrived_at"?: string | null,"cancel_reason"?: string | null,"category": Database["public"]['Enums']["vehicle_category"],"client_id": string,"completed_at"?: string | null,"created_at"?: string,"dest_geom": unknown,"dest_hint"?: string | null,"dest_landmark_id"?: string | null,"distance_est_m"?: number | null,"driver_id"?: string | null,"duration_est_s"?: number | null,"id"?: string,"meeting_landmark_id"?: string | null,"origin_geom": unknown,"origin_hint"?: string | null,"origin_landmark_id"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"pin_code"?: string | null,"price_est"?: number | null,"price_final"?: number | null,"scheduled_at"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ride_status"],"updated_at"?: string
+                    "client_id": string,"created_at"?: string,"dest_geom": unknown,"dest_hint"?: string | null,"dest_landmark_id"?: string | null,"driven_m": number,"driver_id": string,"expires_at": string,"id"?: string,"new_price": number,"old_price": number,"remaining_m": number,"remaining_s": number,"requested_at"?: string | null,"respond_by"?: string | null,"responded_at"?: string | null,"ride_id": string,"route_shape": string,"status"?: string,"stops"?: NonNullable<Json>
                   }
                   Update: {
-                    "accepted_at"?: string | null,"arrived_at"?: string | null,"cancel_reason"?: string | null,"category"?: Database["public"]['Enums']["vehicle_category"],"client_id"?: string,"completed_at"?: string | null,"created_at"?: string,"dest_geom"?: unknown,"dest_hint"?: string | null,"dest_landmark_id"?: string | null,"distance_est_m"?: number | null,"driver_id"?: string | null,"duration_est_s"?: number | null,"id"?: string,"meeting_landmark_id"?: string | null,"origin_geom"?: unknown,"origin_hint"?: string | null,"origin_landmark_id"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"pin_code"?: string | null,"price_est"?: number | null,"price_final"?: number | null,"scheduled_at"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ride_status"],"updated_at"?: string
+                    "client_id"?: string,"created_at"?: string,"dest_geom"?: unknown,"dest_hint"?: string | null,"dest_landmark_id"?: string | null,"driven_m"?: number,"driver_id"?: string,"expires_at"?: string,"id"?: string,"new_price"?: number,"old_price"?: number,"remaining_m"?: number,"remaining_s"?: number,"requested_at"?: string | null,"respond_by"?: string | null,"responded_at"?: string | null,"ride_id"?: string,"route_shape"?: string,"status"?: string,"stops"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ride_route_changes_client_id_fkey"
+      columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ride_route_changes_driver_id_fkey"
+      columns: ["driver_id"]
+isOneToOne: false
+      referencedRelation: "drivers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "ride_route_changes_ride_id_fkey"
+      columns: ["ride_id"]
+isOneToOne: false
+      referencedRelation: "rides"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"ride_stops": {
+                  Row: {
+                    "arrived_at": string | null,"created_at": string,"geom": unknown,"hint": string | null,"id": string,"landmark_id": string | null,"left_at": string | null,"ride_id": string,"seq": number,"wait_charged": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "arrived_at"?: string | null,"created_at"?: string,"geom": unknown,"hint"?: string | null,"id"?: string,"landmark_id"?: string | null,"left_at"?: string | null,"ride_id": string,"seq": number,"wait_charged"?: number
+                  }
+                  Update: {
+                    "arrived_at"?: string | null,"created_at"?: string,"geom"?: unknown,"hint"?: string | null,"id"?: string,"landmark_id"?: string | null,"left_at"?: string | null,"ride_id"?: string,"seq"?: number,"wait_charged"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "ride_stops_ride_id_fkey"
+      columns: ["ride_id"]
+isOneToOne: false
+      referencedRelation: "rides"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"rides": {
+                  Row: {
+                    "accepted_at": string | null,"arrived_at": string | null,"cancel_reason": string | null,"category": Database["public"]['Enums']["vehicle_category"],"client_id": string,"completed_at": string | null,"created_at": string,"dest_geom": unknown,"dest_hint": string | null,"dest_landmark_id": string | null,"distance_est_m": number | null,"driver_id": string | null,"duration_est_s": number | null,"id": string,"meeting_landmark_id": string | null,"origin_geom": unknown,"origin_hint": string | null,"origin_landmark_id": string | null,"payment_method": Database["public"]['Enums']["payment_method"] | null,"pin_code": string | null,"price_est": number | null,"price_final": number | null,"scheduled_at": string | null,"seats": number,"service_type": string,"shared_trip_id": string | null,"started_at": string | null,"status": Database["public"]['Enums']["ride_status"],"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"arrived_at"?: string | null,"cancel_reason"?: string | null,"category": Database["public"]['Enums']["vehicle_category"],"client_id": string,"completed_at"?: string | null,"created_at"?: string,"dest_geom": unknown,"dest_hint"?: string | null,"dest_landmark_id"?: string | null,"distance_est_m"?: number | null,"driver_id"?: string | null,"duration_est_s"?: number | null,"id"?: string,"meeting_landmark_id"?: string | null,"origin_geom": unknown,"origin_hint"?: string | null,"origin_landmark_id"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"pin_code"?: string | null,"price_est"?: number | null,"price_final"?: number | null,"scheduled_at"?: string | null,"seats"?: number,"service_type"?: string,"shared_trip_id"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ride_status"],"updated_at"?: string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"arrived_at"?: string | null,"cancel_reason"?: string | null,"category"?: Database["public"]['Enums']["vehicle_category"],"client_id"?: string,"completed_at"?: string | null,"created_at"?: string,"dest_geom"?: unknown,"dest_hint"?: string | null,"dest_landmark_id"?: string | null,"distance_est_m"?: number | null,"driver_id"?: string | null,"duration_est_s"?: number | null,"id"?: string,"meeting_landmark_id"?: string | null,"origin_geom"?: unknown,"origin_hint"?: string | null,"origin_landmark_id"?: string | null,"payment_method"?: Database["public"]['Enums']["payment_method"] | null,"pin_code"?: string | null,"price_est"?: number | null,"price_final"?: number | null,"scheduled_at"?: string | null,"seats"?: number,"service_type"?: string,"shared_trip_id"?: string | null,"started_at"?: string | null,"status"?: Database["public"]['Enums']["ride_status"],"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -796,41 +890,29 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
-      foreignKeyName: "rides_dest_landmark_id_fkey"
-      columns: ["dest_landmark_id"]
-isOneToOne: false
-      referencedRelation: "landmarks"
-      referencedColumns: ["id"]
-    },{
       foreignKeyName: "rides_driver_id_fkey"
       columns: ["driver_id"]
 isOneToOne: false
       referencedRelation: "drivers"
       referencedColumns: ["id"]
     },{
-      foreignKeyName: "rides_meeting_landmark_id_fkey"
-      columns: ["meeting_landmark_id"]
+      foreignKeyName: "rides_shared_trip_id_fkey"
+      columns: ["shared_trip_id"]
 isOneToOne: false
-      referencedRelation: "landmarks"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "rides_origin_landmark_id_fkey"
-      columns: ["origin_landmark_id"]
-isOneToOne: false
-      referencedRelation: "landmarks"
+      referencedRelation: "shared_trips"
       referencedColumns: ["id"]
     }
                   ]
                 },"road_proposals": {
                   Row: {
-                    "created_at": string,"derived_from": NonNullable<Json>,"distinct_drivers": number,"geom": unknown,"id": string,"reviewed_by": string | null,"status": Database["public"]['Enums']["geo_status"],"support_count": number,"window_end": string | null,"window_start": string | null
+                    "created_at": string,"derived_from": NonNullable<Json>,"distinct_drivers": number,"geom": unknown,"id": string,"reviewed_by": string | null,"stage": string,"status": Database["public"]['Enums']["geo_status"],"support_count": number,"window_end": string | null,"window_start": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom": unknown,"id"?: string,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
+                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom": unknown,"id"?: string,"reviewed_by"?: string | null,"stage"?: string,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom"?: unknown,"id"?: string,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
+                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom"?: unknown,"id"?: string,"reviewed_by"?: string | null,"stage"?: string,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
                   }
                   Relationships: [
                     {
@@ -880,16 +962,62 @@ isOneToOne: false
                   }
                   Relationships: [
                     {
-      foreignKeyName: "saved_places_landmark_id_fkey"
-      columns: ["landmark_id"]
-isOneToOne: false
-      referencedRelation: "landmarks"
-      referencedColumns: ["id"]
-    },{
       foreignKeyName: "saved_places_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shared_trips": {
+                  Row: {
+                    "closed_at": string | null,"created_at": string,"driver_id": string,"id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "closed_at"?: string | null,"created_at"?: string,"driver_id": string,"id"?: string,"status"?: string
+                  }
+                  Update: {
+                    "closed_at"?: string | null,"created_at"?: string,"driver_id"?: string,"id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shared_trips_driver_id_fkey"
+      columns: ["driver_id"]
+isOneToOne: false
+      referencedRelation: "drivers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"teko_landmarks": {
+                  Row: {
+                    "aliases": (string)[],"category": Database["public"]['Enums']["landmark_category"],"created_at": string,"created_by": string | null,"geom": unknown,"id": string,"name": string,"photo_url": string | null,"provenance": Database["public"]['Enums']["geo_provenance"],"salience": number,"source": Database["public"]['Enums']["geo_source"],"status": Database["public"]['Enums']["geo_status"],"updated_at": string,"usage_count": number,"validated_by": string | null,"zone_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"created_by"?: string | null,"geom": unknown,"id"?: string,"name": string,"photo_url"?: string | null,"provenance"?: Database["public"]['Enums']["geo_provenance"],"salience"?: number,"source"?: Database["public"]['Enums']["geo_source"],"status"?: Database["public"]['Enums']["geo_status"],"updated_at"?: string,"usage_count"?: number,"validated_by"?: string | null,"zone_id"?: string | null
+                  }
+                  Update: {
+                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"created_by"?: string | null,"geom"?: unknown,"id"?: string,"name"?: string,"photo_url"?: string | null,"provenance"?: Database["public"]['Enums']["geo_provenance"],"salience"?: number,"source"?: Database["public"]['Enums']["geo_source"],"status"?: Database["public"]['Enums']["geo_status"],"updated_at"?: string,"usage_count"?: number,"validated_by"?: string | null,"zone_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "landmarks_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "landmarks_validated_by_fkey"
+      columns: ["validated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "landmarks_zone_id_fkey"
+      columns: ["zone_id"]
+isOneToOne: false
+      referencedRelation: "zones"
       referencedColumns: ["id"]
     }
                   ]
@@ -956,7 +1084,21 @@ isOneToOne: false
                 }
           }
           Views: {
-            [_ in never]: never
+            "landmarks": {
+                  Row: {
+                    "aliases": (string)[] | null,"category": Database["public"]['Enums']["landmark_category"] | null,"created_at": string | null,"created_by": string | null,"geom": unknown,"id": string | null,"name": string | null,"photo_url": string | null,"provenance": Database["public"]['Enums']["geo_provenance"] | null,"salience": number | null,"source": Database["public"]['Enums']["geo_source"] | null,"status": Database["public"]['Enums']["geo_status"] | null,"updated_at": string | null,"usage_count": number | null,"validated_by": string | null,"zone_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                           "aliases"?: (string)[] | null,"category"?: Database["public"]['Enums']["landmark_category"] | null,"created_at"?: string | null,"created_by"?: string | null,"geom"?: unknown,"id"?: string | null,"name"?: string | null,"photo_url"?: string | null,"provenance"?: Database["public"]['Enums']["geo_provenance"] | null,"salience"?: number | null,"source"?: Database["public"]['Enums']["geo_source"] | null,"status"?: Database["public"]['Enums']["geo_status"] | null,"updated_at"?: string | null,"usage_count"?: number | null,"validated_by"?: string | null,"zone_id"?: string | null
+                         }
+                        Update: {
+                           "aliases"?: (string)[] | null,"category"?: Database["public"]['Enums']["landmark_category"] | null,"created_at"?: string | null,"created_by"?: string | null,"geom"?: unknown,"id"?: string | null,"name"?: string | null,"photo_url"?: string | null,"provenance"?: Database["public"]['Enums']["geo_provenance"] | null,"salience"?: number | null,"source"?: Database["public"]['Enums']["geo_source"] | null,"status"?: Database["public"]['Enums']["geo_status"] | null,"updated_at"?: string | null,"usage_count"?: number | null,"validated_by"?: string | null,"zone_id"?: string | null
+                         }
+                        Relationships: [
+
+                  ]
+                }
           }
           Functions: {
             "_approve_manual_receipt_v1":
@@ -1012,6 +1154,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1026,7 +1171,7 @@ isOneToOne: false
 { Args: { "p_payment": string }; Returns: undefined
                            },
 "_create_ride_quote":
-{ Args: { "p_category": Database["public"]['Enums']["vehicle_category"],"p_client": string,"p_dest": unknown,"p_distance_m": number,"p_duration_s": number,"p_origin": unknown,"p_shape": string }; Returns: {
+{ Args: { "p_category": Database["public"]['Enums']["vehicle_category"],"p_client": string,"p_dest": unknown,"p_distance_m": number,"p_duration_s": number,"p_options"?: Json,"p_origin": unknown,"p_shape": string }; Returns: {
               "category": Database["public"]['Enums']["vehicle_category"],
 "client_id": string,
 "created_at": string,
@@ -1038,7 +1183,9 @@ isOneToOne: false
 "origin_geom": unknown,
 "price": number,
 "ride_id": string | null,
-"route_shape": string
+"route_shape": string,
+"seats": number,
+"service_type": string
             }
                           SetofOptions: {
         from: "*"
@@ -1080,6 +1227,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1115,6 +1265,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1153,6 +1306,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1165,6 +1321,12 @@ isOneToOne: false
       } },
 "activate_scheduled_rides":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"alpha_before_phone_signup":
+{ Args: { "event": Json }; Returns: Json
+                           },
+"alpha_before_user_created":
+{ Args: { "event": Json }; Returns: Json
                            },
 "approve_manual_receipt":
 { Args: { "p_receipt": string }; Returns: {
@@ -1194,8 +1356,30 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"arrive_stop":
+{ Args: { "p_stop": string }; Returns: {
+              "arrived_at": string | null,
+"created_at": string,
+"geom": unknown,
+"hint": string | null,
+"id": string,
+"landmark_id": string | null,
+"left_at": string | null,
+"ride_id": string,
+"seq": number,
+"wait_charged": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "ride_stops"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "assert_admin_or_service":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"auto_complete_stale_rides":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "bump_landmark_usage":
 { Args: { "p_landmark": string }; Returns: undefined
@@ -1205,6 +1389,12 @@ isOneToOne: false
                            },
 "cancel_account_deletion":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"cancel_admin_invite":
+{ Args: { "p_invite": string }; Returns: undefined
+                           },
+"claim_admin_invite":
+{ Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["admin_role"] | null
                            },
 "cancel_ride":
 { Args: { "p_reason"?: string,"p_ride": string,"p_status"?: Database["public"]['Enums']["ride_status"] }; Returns: {
@@ -1231,6 +1421,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1246,11 +1439,14 @@ isOneToOne: false
                            },
 "claim_push_deliveries":
 { Args: { "p_notification"?: string }; Returns: {
-              "device_id": string,"expires_at": string,"id": string,"notification_id": string,"payload": Json,"push_token": string,"type": string
+              "device_id": string,"expires_at": string,"id": string,"notification_id": string,"offer_channel": boolean,"payload": Json,"push_token": string,"type": string
             }[]
                            },
 "commission_amount":
 { Args: { "p_price": number }; Returns: number
+                           },
+"complete_delivery":
+{ Args: { "p_code": string,"p_photo_path": string,"p_ride": string }; Returns: Json
                            },
 "complete_ride":
 { Args: { "p_price_final"?: number,"p_ride": string }; Returns: {
@@ -1277,6 +1473,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1291,7 +1490,7 @@ isOneToOne: false
 { Args: { "p_payment": string }; Returns: undefined
                            },
 "create_ride_quote":
-{ Args: { "p_category": Database["public"]['Enums']["vehicle_category"],"p_client": string,"p_dest": unknown,"p_distance_m": number,"p_duration_s": number,"p_origin": unknown,"p_shape": string }; Returns: {
+{ Args: { "p_category": Database["public"]['Enums']["vehicle_category"],"p_client": string,"p_dest": unknown,"p_distance_m": number,"p_duration_s": number,"p_options"?: Json,"p_origin": unknown,"p_shape": string }; Returns: {
               "category": Database["public"]['Enums']["vehicle_category"],
 "client_id": string,
 "created_at": string,
@@ -1303,11 +1502,42 @@ isOneToOne: false
 "origin_geom": unknown,
 "price": number,
 "ride_id": string | null,
-"route_shape": string
+"route_shape": string,
+"seats": number,
+"service_type": string
             }
                           SetofOptions: {
         from: "*"
         to: "ride_quotes"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"create_route_change_quote":
+{ Args: { "p_client": string,"p_dest": Json,"p_ride": string,"p_route": Json,"p_stops": Json }; Returns: {
+              "client_id": string,
+"created_at": string,
+"dest_geom": unknown,
+"dest_hint": string | null,
+"dest_landmark_id": string | null,
+"driven_m": number,
+"driver_id": string,
+"expires_at": string,
+"id": string,
+"new_price": number,
+"old_price": number,
+"remaining_m": number,
+"remaining_s": number,
+"requested_at": string | null,
+"respond_by": string | null,
+"responded_at": string | null,
+"ride_id": string,
+"route_shape": string,
+"status": string,
+"stops": NonNullable<Json>
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "ride_route_changes"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -1356,6 +1586,9 @@ isOneToOne: false
 "daily_close":
 { Args: { "p_day"?: string }; Returns: number
                            },
+"delivery_code":
+{ Args: { "p_ride": string }; Returns: string
+                           },
 "driver_balance":
 { Args: { "p_driver": string }; Returns: number
                            },
@@ -1383,8 +1616,14 @@ isOneToOne: false
 "estimate_cancellation_fee":
 { Args: { "p_ride": string }; Returns: number
                            },
+"estimate_delivery_price":
+{ Args: { "p_category": Database["public"]['Enums']["vehicle_category"],"p_distance_m": number,"p_duration_s": number,"p_zone"?: string }; Returns: number
+                           },
 "estimate_price":
 { Args: { "p_category": Database["public"]['Enums']["vehicle_category"],"p_distance_m": number,"p_duration_s": number,"p_zone"?: string }; Returns: number
+                           },
+"expire_route_changes":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "expire_stale_offers":
 { Args: Record<PropertyKey, never>; Returns: number
@@ -1407,10 +1646,29 @@ isOneToOne: false
 "accepted_by": string | null,
 "admin_role": Database["public"]['Enums']["admin_role"],
 "created_at": string,
+"email": string | null,
 "expires_at": string,
 "id": string,
 "invited_by": string,
-"phone": string
+"phone": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "admin_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"invite_admin_email":
+{ Args: { "p_email": string,"p_role": Database["public"]['Enums']["admin_role"] }; Returns: {
+              "accepted_at": string | null,
+"accepted_by": string | null,
+"admin_role": Database["public"]['Enums']["admin_role"],
+"created_at": string,
+"email": string | null,
+"expires_at": string,
+"id": string,
+"invited_by": string,
+"phone": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -1421,10 +1679,28 @@ isOneToOne: false
 "invite_alpha":
 { Args: { "p_active"?: boolean,"p_phone": string,"p_role": string }; Returns: {
               "created_at": string,
+"email": string | null,
 "id": string,
 "invited_by": string | null,
 "is_active": boolean,
-"phone": string,
+"phone": string | null,
+"role": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "alpha_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"invite_alpha_email":
+{ Args: { "p_active"?: boolean,"p_email": string,"p_role": string }; Returns: {
+              "created_at": string,
+"email": string | null,
+"id": string,
+"invited_by": string | null,
+"is_active": boolean,
+"phone": string | null,
 "role": string,
 "updated_at": string
             }
@@ -1448,6 +1724,28 @@ isOneToOne: false
                            },
 "is_superadmin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"leave_stop":
+{ Args: { "p_stop": string }; Returns: {
+              "arrived_at": string | null,
+"created_at": string,
+"geom": unknown,
+"hint": string | null,
+"id": string,
+"landmark_id": string | null,
+"left_at": string | null,
+"ride_id": string,
+"seq": number,
+"wait_charged": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "ride_stops"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"list_pending_roads":
+{ Args: Record<PropertyKey, never>; Returns: { geom: unknown; id: string }[]
                            },
 "mark_arrived":
 { Args: { "p_ride": string }; Returns: {
@@ -1474,6 +1772,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1511,7 +1812,7 @@ isOneToOne: false
             }[]
                           SetofOptions: {
         from: "*"
-        to: "landmarks"
+        to: "teko_landmarks"
         isOneToOne: false
         isSetofReturn: true
       } },
@@ -1627,6 +1928,7 @@ isOneToOne: false
 "id": string,
 "landmark_id": string | null,
 "name": string,
+"photo_path": string | null,
 "photo_url": string | null,
 "proposed_by": string | null,
 "reviewed_by": string | null,
@@ -1642,14 +1944,23 @@ isOneToOne: false
 "purge_deleted_accounts":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"purge_parcel_recipients":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "purge_ride_locations":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"record_admin_road":
+{ Args: { "p_geom": string,"p_meta"?: Json,"p_name"?: string }; Returns: string
                            },
 "record_physical_verification":
 { Args: { "p_driver": string,"p_note": string }; Returns: undefined
                            },
+"revoke_admin":
+{ Args: { "p_user": string }; Returns: undefined
+                           },
 "register_push_device":
-{ Args: { "p_platform": string,"p_token": string,"p_user": string }; Returns: undefined
+{ Args: { "p_offer_channel"?: boolean,"p_platform": string,"p_token": string,"p_user": string }; Returns: undefined
                            },
 "reject_manual_receipt":
 { Args: { "p_reason": string,"p_receipt": string }; Returns: {
@@ -1704,6 +2015,44 @@ isOneToOne: false
 "request_account_deletion":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"request_delivery":
+{ Args: { "p_dest_hint"?: string,"p_dest_landmark"?: string,"p_origin_hint"?: string,"p_origin_landmark"?: string,"p_parcel": Json,"p_quote": string }; Returns: {
+              "accepted_at": string | null,
+"arrived_at": string | null,
+"cancel_reason": string | null,
+"category": Database["public"]['Enums']["vehicle_category"],
+"client_id": string,
+"completed_at": string | null,
+"created_at": string,
+"dest_geom": unknown,
+"dest_hint": string | null,
+"dest_landmark_id": string | null,
+"distance_est_m": number | null,
+"driver_id": string | null,
+"duration_est_s": number | null,
+"id": string,
+"meeting_landmark_id": string | null,
+"origin_geom": unknown,
+"origin_hint": string | null,
+"origin_landmark_id": string | null,
+"payment_method": Database["public"]['Enums']["payment_method"] | null,
+"pin_code": string | null,
+"price_est": number | null,
+"price_final": number | null,
+"scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
+"started_at": string | null,
+"status": Database["public"]['Enums']["ride_status"],
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "rides"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "request_quoted_pickup":
 { Args: { "p_dest_hint"?: string,"p_dest_landmark"?: string,"p_meeting_landmark": string,"p_origin_hint"?: string,"p_quote": string }; Returns: {
               "accepted_at": string | null,
@@ -1729,6 +2078,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1764,6 +2116,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1799,6 +2154,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1806,6 +2164,35 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "rides"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"request_route_change":
+{ Args: { "p_change": string }; Returns: {
+              "client_id": string,
+"created_at": string,
+"dest_geom": unknown,
+"dest_hint": string | null,
+"dest_landmark_id": string | null,
+"driven_m": number,
+"driver_id": string,
+"expires_at": string,
+"id": string,
+"new_price": number,
+"old_price": number,
+"remaining_m": number,
+"remaining_s": number,
+"requested_at": string | null,
+"respond_by": string | null,
+"responded_at": string | null,
+"ride_id": string,
+"route_shape": string,
+"status": string,
+"stops": NonNullable<Json>
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "ride_route_changes"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -1834,6 +2221,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1841,6 +2231,35 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "rides"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"respond_route_change":
+{ Args: { "p_accept": boolean,"p_change": string }; Returns: {
+              "client_id": string,
+"created_at": string,
+"dest_geom": unknown,
+"dest_hint": string | null,
+"dest_landmark_id": string | null,
+"driven_m": number,
+"driver_id": string,
+"expires_at": string,
+"id": string,
+"new_price": number,
+"old_price": number,
+"remaining_m": number,
+"remaining_s": number,
+"requested_at": string | null,
+"respond_by": string | null,
+"responded_at": string | null,
+"ride_id": string,
+"route_shape": string,
+"status": string,
+"stops": NonNullable<Json>
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "ride_route_changes"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -1884,8 +2303,11 @@ isOneToOne: false
 "ride_pin":
 { Args: { "p_ride": string }; Returns: string
                            },
+"route_change_origin":
+{ Args: { "p_client": string,"p_ride": string }; Returns: Json
+                           },
 "search_landmarks":
-{ Args: { "p_limit"?: number,"p_query": string }; Returns: {
+{ Args: { "p_limit"?: number,"p_near"?: unknown,"p_query": string }; Returns: {
               "aliases": (string)[],
 "category": Database["public"]['Enums']["landmark_category"],
 "created_at": string,
@@ -1905,18 +2327,33 @@ isOneToOne: false
             }[]
                           SetofOptions: {
         from: "*"
-        to: "landmarks"
+        to: "teko_landmarks"
         isOneToOne: false
         isSetofReturn: true
       } },
 "send_settlement_reminders":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"service_availability":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
 "set_commission":
 { Args: { "p_type": string,"p_value": number }; Returns: Json
                            },
+"set_delivery_enabled":
+{ Args: { "p_enabled": boolean }; Returns: boolean
+                           },
+"set_ride_client_position":
+{ Args: { "p_point": unknown,"p_ride": string }; Returns: undefined
+                           },
 "set_service_mode":
 { Args: { "p_on": boolean }; Returns: undefined
+                           },
+"set_shared_rides":
+{ Args: { "p_enabled": boolean }; Returns: boolean
+                           },
+"shared_trip_progress":
+{ Args: { "p_ride": string }; Returns: Json
                            },
 "start_ride":
 { Args: { "p_pin": string,"p_ride": string }; Returns: {
@@ -1943,6 +2380,9 @@ isOneToOne: false
 "price_est": number | null,
 "price_final": number | null,
 "scheduled_at": string | null,
+"seats": number,
+"service_type": string,
+"shared_trip_id": string | null,
 "started_at": string | null,
 "status": Database["public"]['Enums']["ride_status"],
 "updated_at": string
@@ -1967,6 +2407,9 @@ isOneToOne: false
                            },
 "unregister_session_devices":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"update_contact_phone":
+{ Args: { "p_phone": string }; Returns: string
                            },
 "update_reviewed_vehicle":
 { Args: { "p_category": Database["public"]['Enums']["vehicle_category"],"p_plate": string,"p_reason": string,"p_vehicle": string }; Returns: {

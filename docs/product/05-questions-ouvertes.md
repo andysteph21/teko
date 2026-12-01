@@ -253,3 +253,252 @@ La garde est commune à la préparation des règlements et des versements.
   à préciser. Cette estimation n’autorise pas l’ouverture aux vraies courses.
 
 Document : [Budget Teko pour un mois de tests](../../livrables/budget-alpha-un-mois-2026-10-22.docx).
+
+## Retours du jour 2 de l’alpha — décisions du 11 novembre 2026
+
+Suite au retour du porteur du 10 novembre (interaction chauffeur-passager,
+couverture, prise en charge partout au Gabon). Détail dans
+[le plan du jour 2](../plan/14-plan-alpha-jour2.md).
+
+- **Clôturé — prise en charge partout au Gabon :** demande du porteur. Le banc
+  alpha reçoit une zone de service couvrant le pays ; Libreville reste une
+  zone distincte. Les tarifs ne dépendent pas de la zone à ce stade.
+- **Appliqué à l’alpha, à confirmer par le porteur — module d’acceptation chauffeur :** conservé. La fenêtre de
+  proposition D-10 reste le seul moyen d’accepter ou de refuser.
+- **Appliqué à l’alpha, à confirmer par le porteur — délai de réponse :**
+  30 secondes au lieu de 12. Le compte à rebours de la maquette D-10 suit
+  l’échéance du serveur. La valeur de lancement reste à arrêter.
+- **Appliqué à l’alpha, à confirmer par le porteur — nouvelle proposition :**
+  une offre expirée sans réponse est reproposée au même chauffeur quand aucun
+  autre n’est disponible. Un refus explicite reste définitif. La règle
+  antérieure (« jamais deux offres au même chauffeur ») bloquait toute
+  course avec un seul chauffeur en ligne.
+- **Appliqué à l’alpha, à confirmer par le porteur — repères OpenStreetMap :**
+  les lieux nommés d’OSM sont publiés directement comme repères validés
+  (source et provenance `osm`, ODbL). Ops peut les repasser en brouillon.
+- **Banc uniquement — catégories :** les chauffeurs voiture de test reçoivent
+  Éco et Confort. La règle d’attribution des catégories selon le véhicule
+  n’est pas modifiée.
+- **Ouvert :** destination de la copie hors serveur des sauvegardes ;
+  diagnostic des erreurs 502/503 de la livraison push.
+
+## Retours du jour 3 de l’alpha — décisions du 12 novembre 2026
+
+Détail dans [le plan du jour 3](../plan/18-plan-corrections-jour3.md).
+
+- **Clôturé — position du passager :** le porteur retient l’option A. Le
+  chauffeur attribué voit la position du téléphone du passager au moment de
+  la commande, en plus du point de rencontre. Elle est effacée à la prise en
+  charge. L’adressage par repères reste la règle ; la position en direct
+  (option B) n’est pas retenue à ce stade.
+- **Appliqué à l’alpha, à confirmer par le porteur — précision GPS :** haute
+  précision pendant une course, au prix d’une consommation de batterie plus
+  élevée ; précision équilibrée hors course.
+- **Clôturé — clôture automatique :** demande du porteur. Une course
+  démarrée est terminée par le serveur après 3 heures, ou quatre fois la
+  durée estimée si c’est plus long. Elle suit le circuit normal : prix
+  annoncé et commission due par le chauffeur en cash. Le délai de 3 heures
+  est une valeur de départ, à ajuster après les essais.
+- **Ouvert :** guidage vocal intégré ou bouton vers Google Maps ; sort d’une
+  course acceptée mais jamais démarrée.
+- **Clôturé — marqueur des repères :** le porteur retient la « pastille
+  Teko » (carré arrondi ambre, pictogramme violet nuit par catégorie, taille
+  selon la saillance) à la place du cercle lettré. Le langage carte
+  (`docs/design/08-carte-langage.md`) est mis à jour ; l’ambre reste la
+  couleur réservée aux repères.
+
+## Salve des 15 et 16 novembre — décisions du 17 novembre 2026
+
+Détail dans [le rapport](../plan/19-rapport-test-jour4.md).
+
+- **Clôturé — suspension pour solde en retard :** conservée pendant
+  l’alpha ; elle fait partie de ce que les essais vérifient.
+- **Clôturé — catégorie Moto :** masquée dans l’app passager pendant
+  l’alpha. Le tarif et la catégorie restent en base.
+- **Clôturé — alerte de course :** chantier lancé. Lot 1 : canal Android
+  dédié avec sonnerie et vibration, vibration en appli. Lot 2 à décider.
+- **Ouvert :** option de guidage vocal ; service de livraison à cadrer ;
+  réécriture native à trancher après mesure sur l’OPPO A15.
+
+## Essai du 20 novembre — réponse du porteur du 23 novembre 2026
+
+Détail dans [le plan des retours](../plan/21-plan-retours-essai-20-novembre.md)
+et [le rapport de test](../plan/22-rapport-test-20-novembre.md).
+
+- **Clôturé — périmètre :** le porteur demande d’implémenter les six
+  suggestions de l’essai (compte par e-mail ou Google, accueil avec options,
+  changement de destination et arrêts, covoiturage à la place, livraison).
+  Le covoiturage et la livraison, exclus du MVP, y entrent.
+- **Clôturé — arbitrages A1 à A19 :** tranchés un par un par le porteur le
+  23 novembre, voir la section suivante.
+- **Clôturé — accueil (lot R2) :** options de service affichées dès
+  l’accueil ; une destination récente préremplit la commande et ouvre le
+  devis. Écart assumé avec la maquette C-07, à mettre à jour.
+- **Ouvert :** identifiants Google et service d’envoi d’e-mails, à fournir
+  par le porteur avant le lot R1 ; avis juridique avant toute livraison
+  réelle (A18).
+
+## Arbitrages des retours du 20 novembre — réponses du porteur du 23 novembre 2026
+
+Réponses données question par question. Sauf mention, la recommandation du
+[plan](../plan/21-plan-retours-essai-20-novembre.md) est retenue.
+
+| N° | Sujet | Décision |
+|---|---|---|
+| A1 | SMS pour les chauffeurs | **Écart avec la recommandation.** Le code par SMS reste prévu comme option, proposée une fois un prestataire activé. D’ici là, la connexion se fait par e-mail, mis en avant, pour les passagers comme pour les chauffeurs. |
+| A2 | Méthodes de connexion | Bouton Google en premier, code à 6 chiffres par e-mail en second. Pas de mot de passe. |
+| A3 | Unicité du numéro | Aucune unicité bloquante : le numéro sert au contact, l’e-mail à l’identité. |
+| A4 | Invitations alpha | Rattachées à l’e-mail vérifié. |
+| A5 | Comptes multiples | Les frais dus restent bloquants pour tout compte déclarant le même numéro ou utilisant le même appareil. |
+| A6 | Prix après modification du trajet | Distance parcourue + itinéraire restant recalculé par le serveur, jamais inférieur au prix accepté, confirmé par le passager. |
+| A7 | Refus par le chauffeur | Oui, 30 secondes pour répondre ; sans réponse ou refus, la course initiale se poursuit. |
+| A8 | Limites | 2 arrêts et 3 modifications par course ; attente gratuite 3 minutes puis facturée à la minute. |
+| A9 | Places de covoiturage | 3 places par véhicule ; un client peut en prendre 1 à 3. |
+| A10 | Distance facturée | Trajet direct du passager, calculé à la commande. |
+| A11 | Zone limitrophe | 400 m de l’itinéraire restant et 5 minutes de détour au plus, réglables. |
+| A12 | Commission covoiturage | 15 % par place. |
+| A13 | Véhicules en covoiturage | **Écart avec la recommandation.** Toutes les voitures reçoivent le covoiturage d’office ; le chauffeur peut le désactiver. |
+| A14 | Règle « passagère à bord » | Aucune prise en charge hors application ; engagement de la charte chauffeur, signalement possible. |
+| A15 | Annulation en covoiturage | Règle classique, calculée sur le prix de la place. |
+| A16 | Paiement de la livraison | L’expéditeur, en espèces, à la remise du colis au coursier. |
+| A17 | Preuve de remise | **Écart avec la recommandation.** Code à 4 chiffres **et** photo du colis remis. |
+| A18 | Cadre juridique de la livraison | Développement sur le banc ; ouverture aux vraies livraisons bloquée côté serveur jusqu’à l’avis du cabinet. |
+| — | Véhicules de livraison | **Écart avec la recommandation.** Voitures et motos dès le départ ; tarif propre à chacun. |
+| A19 | Ordre des lots | Compte par e-mail avant l’ouverture, modification de trajet pendant l’alpha, covoiturage puis livraison après les premières semaines de vraies courses. |
+
+Conséquences à traiter dans les lots : la catégorie Moto, masquée le
+17 novembre, redevient nécessaire côté chauffeur pour la livraison ; la photo
+de remise ajoute un stockage et une durée de conservation à définir ; le
+prestataire SMS reste à choisir pour l’option SMS.
+
+
+
+### Mise en œuvre du compte par e-mail — décisions d’ingénierie du 23 novembre 2026
+
+- **Inscription ouverte mais gardée.** L’invitation par e-mail suppose que
+  l’invité crée lui-même son compte : l’inscription Auth est donc ouverte sur
+  le banc distant, et une garde serveur exécutée avant toute création
+  (`alpha_before_user_created`) refuse l’adresse ou le numéro sans invitation
+  active. Un administrateur invité passe par son numéro. Les RPC continuent
+  de vérifier l’invitation : la garde est une seconde barrière, pas la seule.
+- **Garde désactivée en développement local**, où les numéros de test
+  s’inscrivent librement ; elle est active dans la configuration du banc
+  distant.
+- **Code à 6 chiffres valable 10 minutes**, un envoi par minute au plus sur
+  le banc distant. Pas de lien magique : le modèle de message ne contient que
+  le code.
+- **Restent ouverts :** bouton Google (client OAuth à créer par le porteur),
+  rattachement des comptes existants, relais SMTP. Aucun déploiement fait.
+
+### Frais d’annulation dus bloquants (A5) — mise en œuvre du 23 novembre 2026
+
+- **Constat.** Avant ce lot, des frais d’annulation dus ne bloquaient rien :
+  la créance attendait son encaissement et le passager pouvait recommander.
+  L’arbitrage A5 suppose le blocage ; il est donc **introduit** ici, et non
+  seulement étendu.
+- **Règle.** Un passager ne peut plus commander tant qu’une créance
+  d’annulation est en attente sur son compte, ou sur un compte **ouvert avant
+  le sien** qui déclare le même numéro ou a utilisé le même appareil.
+  L’encaissement validé par Finance lève le blocage.
+- **Sens unique voulu.** Le lien ne joue que d’un compte ancien vers un
+  compte récent : déclarer le numéro d’autrui ne bloque pas son compte déjà
+  ouvert (risque relevé en A3). Reste possible : un débiteur déclare un numéro
+  avant que son vrai titulaire n’ouvre un compte ; Ops lève alors le blocage
+  en traitant la créance.
+- **Appareil.** Reconnu par son jeton de notification, mémorisé à chaque
+  enregistrement (`device_accounts`). Une réinstallation peut changer ce
+  jeton : frein, non preuve. À durcir après l’alpha.
+- **Réglage.** `cancellation_fee.block_orders` dans la configuration,
+  actif par défaut. Le mettre à `false` rétablit l’ancien comportement.
+- **Effet sur les essais.** Un testeur passager qui annule après acceptation
+  (300 FCFA ou 20 %) ou qui est déclaré absent (1 000 FCFA) est bloqué
+  jusqu’au règlement par le circuit Ops puis Finance, comme un chauffeur
+  suspendu. À la notice données personnelles : l’historique compte-appareil
+  est conservé jusqu’à la suppression du compte.
+
+### Lots R3 à R5 — décisions d’ingénierie du 23 novembre 2026
+
+- **Services fermés par défaut.** Le covoiturage et la livraison sont
+  développés mais refusés par le serveur tant que `shared_ride.enabled` et
+  `delivery.enabled` ne sont pas activés en console (A18, A19). Les apps
+  lisent cet état et masquent l’option.
+- **Modification de trajet réservée aux courses classiques** : ni
+  covoiturage, ni livraison.
+- **Arrêts ajoutés après l’acceptation seulement**, par une modification que
+  le chauffeur accepte ; pas de devis à étapes dès la commande.
+- **Covoiturage sans plan d’étapes calculé** : chaque passager garde sa
+  course, l’ordre des arrêts est indicatif et laissé au chauffeur ; la
+  proximité est estimée à vol d’oiseau. À revoir avant l’ouverture.
+- **Grille de livraison provisoire**, posée sans consigne : voiture
+  500 FCFA + 200 FCFA/km (minimum 1 000), moto 300 FCFA + 150 FCFA/km
+  (minimum 700). **À confirmer par le porteur.**
+- **Preuve de remise** : la photo est déposée dans un stockage privé, lisible
+  de l’expéditeur, du coursier et des opérations ; aucune durée de
+  conservation n’est encore fixée pour la photo elle-même.
+- **Connexion Google par le navigateur du téléphone**, avec retour par code à
+  usage unique : aucun module natif ajouté, client OAuth de type « application
+  Web » et non lié à la clé de signature.
+
+### Décisions du 29 novembre 2026 — comptes de l’essai et accès d’équipe
+
+- **Les 17 comptes du VPS sont des comptes d’essai pré-créés** (15 identités « Essai Teko » prêtées aux testeurs, 2 comptes d’équipe) : ils ne sont rattachés à aucune adresse e-mail. Ils seront supprimés plus tard, sur accord explicite du porteur et après sauvegarde, car ils portent l’historique des essais.
+- **Les testeurs s’inscrivent eux-mêmes, sur invitation** : la garde d’invitation reste active ; le porteur saisit les adresses dans la console.
+- **Administrateur principal par adresse e-mail** : le porteur reçoit le rôle `superadmin` et se connecte à la console par code reçu par e-mail. La console accepte désormais un numéro ou une adresse ; la passerelle de l’essai n’envoie le code qu’à l’adresse déclarée de l’opérateur et ne crée aucun compte. L’adresse n’est pas écrite dans le dépôt.
+- **Relais d’envoi** : Resend, identifiants dans le coffre Infisical du porteur (voir les règles d’ingénierie).
+- **Covoiturage et livraison ouverts pour l’alpha** (porteur, 29 novembre) : les deux services sont activés au déploiement pour être essayés par les testeurs invités. Cela lève, pour l’alpha seulement, la condition posée par l’arbitrage A18 : l’avis juridique sur la livraison reste requis avant toute ouverture au public, de même que le texte de la charte covoiturage (A14), encore à fournir. La grille de livraison reste provisoire.
+- **Blocage des frais d’annulation dus confirmé actif** (porteur, 29 novembre). Limite connue : le passager ne peut pas régler lui-même dans l’app, la levée passe par un encaissement validé par Finance.
+
+### Décisions du 1er décembre 2026 — console d’équipe et invitations des testeurs
+
+- **Vrais administrateurs, chacun avec son adresse** (porteur, 1er décembre) : les comptes partagés par rôle de la passerelle (`ops`, `finance`, `superadmin`…) sont remplacés par des personnes invitées par le superadmin dans **Paramètres → Équipe**, avec leur adresse e-mail et leur rôle. L’invitation vaut 7 jours ; elle est réclamée à la première connexion, après vérification du code. Le superadmin peut annuler une invitation ou retirer un membre, jamais lui-même. Un compte chauffeur n’est jamais converti en administrateur. Écart assumé avec la maquette A-08, qui invitait par numéro.
+- **Page de connexion dédiée, sans mot de passe de passerelle** (porteur, 1er décembre) : `/admin/login` demande l’adresse puis le code reçu. La fenêtre de mot de passe du navigateur disparaît ; la page de connexion devient donc visible publiquement, les données restant gardées par le code, l’invitation et la RLS. Un compte vérifié sans rôle d’administration est déconnecté aussitôt. Les anciennes routes `/admin/alpha-api/*` sont fermées.
+- **Testeurs sélectionnés par adresse** : dans **Utilisateurs → Invitations**, plusieurs adresses se collent d’un coup avec un rôle ; la liste se filtre par rôle ou par adresse, et des testeurs cochés se retirent ou se réactivent en une fois. L’invitation par numéro n’est plus proposée hors banc fictif, la connexion par numéro étant masquée dans les APK.
+- **Comptes d’essai existants** (porteur, 1er décembre) : pas de rattachement à une adresse ; les testeurs repartent de comptes neufs par e-mail, les chauffeurs refont leur dossier.
+- **Routes tracées par un admin depuis la console sur téléphone** (porteur, 1er décembre) : **Cartographie → Tracer une route** enregistre la position du navigateur pendant le trajet en voiture ; le tracé envoyé devient aussitôt un segment validé, provenance Teko (`record_admin_road`, rôles carto et superadmin). Préféré à un mode dans l’app chauffeur : pas de compte chauffeur pour les fondateurs, rien à republier. Les relevés imprécis (> 30 m) ou aberrants sont écartés ; l’écran reste allumé pendant le tracé quand le navigateur le permet.
+- **États des routes détectées et seuils de l’alpha** (porteur, 1er décembre) : une route détectée est une « suggestion » (visible des admins seulement) tant que les seuils ne sont pas atteints, puis « en attente de validation » (tracé affiché en pointillé aux chauffeurs, sans compteurs). Pour l’alpha, seuils baissés à **3 passages par au moins 2 chauffeurs distincts sur 21 jours** ; retour aux seuils du client (10 passages, 5 chauffeurs, réponse n° 12) pour la bêta. Un admin peut valider ou rejeter quel que soit l’état.
+- **Console installable en PWA** (porteur, 1er décembre) : manifeste, icônes (tuile en dégradé, emblème blanc, pour la distinguer des apps client et chauffeur) et service worker. Aucune donnée n’est mise en cache ; sans réseau, une page « Pas de connexion » s’affiche. PWA écartée pour l’app chauffeur (pas de GPS en arrière-plan dans un navigateur) ; une PWA passager reste possible plus tard, en complément de l’APK.
+- **Photos des repères proposés, visibles des admins seuls jusqu’à validation** (porteur, 1er décembre) : le client prend la photo à l’appareil photo en proposant un repère ; elle est déposée dans un espace privé (`landmark-proposals`) que seuls le proposant et l’équipe voient. À la validation, la console la copie dans l’espace public des repères, et le backend refuse de valider tant que cette copie manque. Une proposition rejetée garde sa photo privée. Les lieux OpenStreetMap n’ont jamais de photo Teko. La photo demande un nouvel APK client (permission appareil photo).
+- **Traces GPS des chauffeurs gardées 90 jours** (porteur, 1er décembre) : pour les chauffeurs qui ont donné leur accord, la trace d’une course terminée est conservée 90 jours (`app_config.gps_trace_retention_days`) pour la détection de routes, puis supprimée ; seuls les tronçons agrégés restent. Données internes, jamais publiées.
+
+## Carte et licences — décisions du porteur du 1er décembre 2026
+
+- **Clôturé — repères OpenStreetMap séparés des repères Teko :** les lieux
+  nommés d’OSM (ODbL) vivent dans leur propre base (`osm_places`), les
+  repères de la communauté Teko dans `teko_landmarks`. Aucune base ne comble
+  les trous de l’autre ; la saillance, l’usage, les alias et les photos
+  restent propres à Teko. Lève la réserve du 11 novembre sur les repères
+  OSM publiés comme repères validés. Les routes Teko raccordées au graphe
+  restent publiées sous ODbL (décision du 20 août, inchangée).
+- **Clôturé — mise à jour automatique de la carte :** fond de carte, graphe
+  d’itinéraires et lieux OSM sont rafraîchis chaque semaine depuis l’extrait
+  Geofabrik du Gabon (dimanche 3 h à Libreville), avec contrôles avant
+  bascule et retour automatique à la version précédente. Activation sur le
+  VPS après un premier passage manuel réussi.
+- **Clôturé — mention OpenMapTiles :** la carte affiche « © OpenMapTiles
+  © les contributeurs OpenStreetMap » (schéma du fond sous CC-BY 4.0).
+- **Ouvert :** écran « Mentions légales et licences » dans les deux apps
+  (crédits OSM hors carte, licences MapLibre, accès à l’export ODbL de
+  `teko_roads`) ; visibilité du bouton d’attribution sur Android sous les
+  panneaux du bas, à vérifier sur l’OPPO A15.
+
+## Repères de référence — décisions du porteur du 1er décembre 2026
+
+- **Clôturé — le repère indique la destination, il ne l’impose pas :** après
+  le choix d’un repère, le passager place son point exact en déplaçant la
+  carte sous une épingle fixe (carte visible au-dessus du panneau). L’app
+  calcule « À 250 m au nord-est de … · 3 min à pied » et trace le chemin à
+  pied du repère au point (ligne droite pointillée si aucune route n’est
+  connue). L’indication part au chauffeur avec la précision libre ; il voit
+  le repère et le pointillé jusqu’au point. Départ et arrivée sont traités de
+  la même façon ; le point de rencontre reste exactement sur le repère.
+  Serveur : repère accepté jusqu’à 1 km du point du devis (au-delà, refus).
+- **Clôturé — recherche avec carte :** la carte reste visible au-dessus de la
+  liste, résultats numérotés dessus ; toucher une pastille choisit le repère.
+- **Clôturé — couverture Grand Libreville :** Akanda, Cap Esterias, Owendo,
+  Ntoum, Bambouchine et Nkok forment un seul ensemble avec Libreville. OSM y
+  étant pauvre, le filtre des lieux OSM s’élargit aux quartiers, villages,
+  administrations et petits commerces. Les données Google Maps ne sont pas
+  réutilisables (conditions d’utilisation) : le complément viendra des
+  propositions de repères dans l’app.
+- **Écarté pour l’instant :** indications dictées au micro (pas d’IA sur le
+  serveur, reconnaissance vocale inégale selon les téléphones).

@@ -1,11 +1,22 @@
-// C-09 : puce-préfixe sur l'indication, Continuer → setDestinationHint +
-// navigation C-10 ; sans destination → retour à la recherche.
+// C-09 : puce-préfixe sur l'indication, Continuer → indication enregistrée +
+// navigation C-10 ; sans destination → retour à la recherche. Repère de
+// référence : point exact déplacé, texte « À … du repère » et refus > 1 km.
 
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import type { ReactNode } from "react";
 
+const mockRegion: { done?: (center: [number, number]) => void } = {};
 jest.mock("@maplibre/maplibre-react-native", () => ({
-  Map: ({ children }: { children?: ReactNode }) => children ?? null,
+  Map: ({
+    children,
+    onRegionDidChange,
+  }: {
+    children?: ReactNode;
+    onRegionDidChange?: (e: { nativeEvent: { center: [number, number] } }) => void;
+  }) => {
+    mockRegion.done = (center) => onRegionDidChange?.({ nativeEvent: { center } });
+    return children ?? null;
+  },
   Camera: () => null,
   GeoJSONSource: ({ children }: { children?: ReactNode }) => children ?? null,
   Layer: () => null,
@@ -20,12 +31,18 @@ jest.mock("react-native-safe-area-context", () => ({
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
+const mockBack = jest.fn();
+let mockParams: { target?: string } = {};
 jest.mock("expo-router", () => ({
-  useRouter: () => ({ push: mockPush, replace: mockReplace, back: jest.fn() }),
+  useRouter: () => ({ push: mockPush, replace: mockReplace, back: mockBack }),
+  useLocalSearchParams: () => mockParams,
+}));
+jest.mock("@tanstack/react-query", () => ({
+  useQuery: () => ({ data: undefined }),
 }));
 
 import Refine from "../../../app/(main)/refine";
-import { useBookingStore } from "../booking/store";
+import { placeHint, useBookingStore } from "../booking/store";
 
 beforeAll(async () => {
   const { createTekoI18n } = require("@teko/i18n");
@@ -36,6 +53,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockParams = {};
   useBookingStore.getState().reset();
 });
 
@@ -58,6 +76,67 @@ describe("C-09 Affinage", () => {
 
     expect(useBookingStore.getState().destination?.hint).toBe("Derrière le portail bleu");
     expect(mockPush).toHaveBeenCalledWith("/(main)/category");
+  });
+
+  it("repère de référence : le point exact déplacé part avec l'indication de référence", () => {
+    const market = { lon: 9.45, lat: 0.39 };
+    useBookingStore.getState().setDestination({
+      position: market,
+      label: "Marché Mont-Bouët",
+      landmarkId: "lm2",
+      reference: { name: "Marché Mont-Bouët", position: market },
+    });
+    render(<Refine />);
+    expect(screen.queryByTestId("refine-offset")).toBeNull();
+
+    act(() => mockRegion.done?.([9.45 + 250 * 0.000009, 0.39]));
+    expect(screen.getByTestId("refine-offset").props.children).toBe(
+      "À 250 m à l'est de ce repère · 3 min à pied",
+    );
+    fireEvent.changeText(screen.getByTestId("refine-hint"), "portail bleu");
+    fireEvent.press(screen.getByTestId("refine-continue"));
+
+    const destination = useBookingStore.getState().destination;
+    expect(destination?.landmarkId).toBe("lm2");
+    expect(destination?.position.lon).toBeCloseTo(9.45 + 250 * 0.000009, 6);
+    expect(placeHint(destination)).toBe(
+      "À 250 m à l'est de Marché Mont-Bouët · 3 min à pied — portail bleu",
+    );
+    expect(mockPush).toHaveBeenCalledWith("/(main)/category");
+  });
+
+  it("au-delà de 1 km du repère, le point ne peut pas être validé", () => {
+    const market = { lon: 9.45, lat: 0.39 };
+    useBookingStore.getState().setDestination({
+      position: market,
+      label: "Marché Mont-Bouët",
+      landmarkId: "lm2",
+      reference: { name: "Marché Mont-Bouët", position: market },
+    });
+    render(<Refine />);
+    act(() => mockRegion.done?.([9.45 + 1200 * 0.000009, 0.39]));
+    expect(screen.getByTestId("refine-too-far")).toBeTruthy();
+    fireEvent.press(screen.getByTestId("refine-continue"));
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("départ affiné : retour à la recherche avec le point exact", () => {
+    mockParams = { target: "origin" };
+    const market = { lon: 9.45, lat: 0.39 };
+    useBookingStore.getState().setOrigin({
+      position: market,
+      label: "Marché Mont-Bouët",
+      landmarkId: "lm2",
+      reference: { name: "Marché Mont-Bouët", position: market },
+    });
+    render(<Refine />);
+    expect(screen.getByText("Départ")).toBeTruthy();
+    act(() => mockRegion.done?.([9.45, 0.39 + 100 * 0.000009]));
+    fireEvent.press(screen.getByTestId("refine-continue"));
+    expect(useBookingStore.getState().origin?.referenceText).toBe(
+      "À 100 m au nord de Marché Mont-Bouët · 1 min à pied",
+    );
+    expect(mockBack).toHaveBeenCalled();
   });
 
   it("sans destination : renvoi vers la recherche", () => {

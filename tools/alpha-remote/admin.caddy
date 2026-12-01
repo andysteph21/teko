@@ -1,0 +1,18 @@
+# Console d'administration (1er décembre 2026) : plus de mot de passe de
+# passerelle. Chaque administrateur est une personne invitée par son adresse
+# e-mail ; la page /admin/login demande un code envoyé à cette adresse, et la
+# base n'ouvre les données qu'à un profil administrateur (RLS). Les anciennes
+# routes de l'opérateur partagé (/admin/alpha-api/*) sont fermées.
+@privateAdmin path /admin /admin/*
+handle @privateAdmin {
+	header Cache-Control "private, no-store"
+	header X-Robots-Tag "noindex, nofollow"
+	header X-Frame-Options "DENY"
+	route {
+		@control path /admin/alpha-api/*
+		respond @control 404
+		reverse_proxy console-admin:3300 {
+			header_up -Authorization
+		}
+	}
+}

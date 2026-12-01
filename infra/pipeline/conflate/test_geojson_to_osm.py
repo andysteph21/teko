@@ -50,6 +50,16 @@ def main() -> None:
     assert tags["oneway"] == "yes"
     assert [n.get("ref") for n in way.findall("nd")] == [n.get("id") for n in nodes] or True
 
+    # Aucune route validée : json_agg rend null (VPS, 1er décembre 2026).
+    empty = subprocess.run(
+        [sys.executable, str(HERE / "geojson_to_osm.py")],
+        input=json.dumps({"type": "FeatureCollection", "features": None}),
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    assert ET.fromstring(empty).findall("way") == []
+
     # Stabilité : deux exécutions → mêmes ids (rebuilds reproductibles).
     out2 = subprocess.run(
         [sys.executable, str(HERE / "geojson_to_osm.py")],

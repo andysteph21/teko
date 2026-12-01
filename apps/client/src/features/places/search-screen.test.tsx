@@ -3,6 +3,7 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { Alert } from "react-native";
 
 const mockSearchLandmarks = jest.fn();
 const mockListSavedPlaces = jest.fn();
@@ -13,6 +14,37 @@ jest.mock("@teko/api-client", () => ({
   listMyRides: (...args: unknown[]) => mockListMyRides(...args),
 }));
 jest.mock("../../lib/supabase", () => ({ supabase: {} }));
+jest.mock("@maplibre/maplibre-react-native", () => {
+  const { Pressable } = require("react-native");
+  return {
+    Map: ({ children }: { children?: unknown }) => children ?? null,
+    Camera: () => null,
+    GeoJSONSource: ({
+      id,
+      data,
+      onPress,
+      children,
+    }: {
+      id: string;
+      data: { features: { properties: Record<string, unknown> }[] };
+      onPress?: (e: unknown) => void;
+      children?: unknown;
+    }) =>
+      onPress
+        ? data.features.map((f) => (
+            <Pressable
+              key={String(f.properties.id)}
+              testID={`${id}-${String(f.properties.n)}`}
+              onPress={() => onPress({ nativeEvent: { features: [f] } })}
+            />
+          ))
+        : (children ?? null),
+    Layer: () => null,
+  };
+});
+jest.mock("../data/data-state", () => ({
+  useResolvedMapMode: () => ({ mode: "full" }),
+}));
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -73,8 +105,14 @@ async function searchFor(query: string) {
 
 describe("C-08 Recherche", () => {
   it("sans GPS, choisit d'abord le départ sans naviguer ni inventer une position", async () => {
+    const arrival = {
+      ...LANDMARK,
+      id: "lm2",
+      name: "Marché de Mont-Bouët",
+      geom: { type: "Point", coordinates: [9.46, 0.4] },
+    };
     useBookingStore.getState().setOrigin(null);
-    mockSearchLandmarks.mockResolvedValue([LANDMARK]);
+    mockSearchLandmarks.mockResolvedValueOnce([LANDMARK]).mockResolvedValueOnce([arrival]);
     renderSearch();
     expect(screen.getByText("Choisir le départ")).toBeOnTheScreen();
     await searchFor("phar");
@@ -83,12 +121,40 @@ describe("C-08 Recherche", () => {
       position: { lon: 9.4536, lat: 0.4032 },
       label: LANDMARK.name,
       landmarkId: "lm1",
+      reference: { name: LANDMARK.name, position: { lon: 9.4536, lat: 0.4032 } },
     });
     expect(useBookingStore.getState().destination).toBeNull();
-    expect(mockPush).not.toHaveBeenCalled();
-    await searchFor("phar");
-    fireEvent.press(await screen.findByTestId("search-result-lm1"));
+    // Repère de départ : affinage du point exact avant de revenir ici.
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/(main)/refine",
+      params: { target: "origin" },
+    });
+    await searchFor("mont");
+    fireEvent.press(await screen.findByTestId("search-result-lm2"));
+    expect(useBookingStore.getState().destination?.landmarkId).toBe("lm2");
     expect(mockPush).toHaveBeenCalledWith("/(main)/refine");
+  });
+
+  it("laisse le brouillon ouvert quand le repère d'arrivée coïncide avec le départ", async () => {
+    const alert = jest.spyOn(Alert, "alert").mockImplementation(() => {});
+    try {
+      useBookingStore.getState().setOrigin({
+        position: { lon: 9.4536, lat: 0.4032 },
+        label: LANDMARK.name,
+      });
+      mockSearchLandmarks.mockResolvedValue([LANDMARK]);
+      renderSearch();
+      await searchFor("phar");
+      fireEvent.press(await screen.findByTestId("search-result-lm1"));
+      expect(alert).toHaveBeenCalledWith(
+        "Départ et arrivée trop proches",
+        "Choisis une autre destination.",
+      );
+      expect(useBookingStore.getState().destination).toBeNull();
+      expect(mockPush).not.toHaveBeenCalled();
+    } finally {
+      alert.mockRestore();
+    }
   });
 
   it("permet de remplacer le départ GPS par un repère sans changer la destination", async () => {
@@ -99,7 +165,17 @@ describe("C-08 Recherche", () => {
     fireEvent.press(await screen.findByTestId("search-result-lm1"));
     expect(useBookingStore.getState().origin?.landmarkId).toBe("lm1");
     expect(useBookingStore.getState().destination).toBeNull();
-    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledTimes(1);
+  });
+
+  it("carte visible : pastilles numérotées des résultats, toucher choisit le repère", async () => {
+    mockSearchLandmarks.mockResolvedValue([LANDMARK]);
+    renderSearch();
+    expect(screen.getByTestId("search-map")).toBeOnTheScreen();
+    await searchFor("phar");
+    fireEvent.press(await screen.findByTestId("rn-search-results-1"));
+    expect(useBookingStore.getState().destination?.reference?.name).toBe(LANDMARK.name);
+    expect(mockPush).toHaveBeenCalledWith("/(main)/refine");
   });
   it("recherche en direct : sélection → destination + navigation C-09", async () => {
     useBookingStore
@@ -116,6 +192,7 @@ describe("C-08 Recherche", () => {
       position: { lon: 9.4536, lat: 0.4032 },
       label: "Pharmacie du Gros-Bouquet",
       landmarkId: "lm1",
+      reference: { name: "Pharmacie du Gros-Bouquet", position: { lon: 9.4536, lat: 0.4032 } },
     });
     expect(mockPush).toHaveBeenCalledWith("/(main)/refine");
   });

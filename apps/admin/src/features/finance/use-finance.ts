@@ -36,10 +36,18 @@ export function useStatements(businessDay: string) {
   });
 }
 
-export function usePayments(filter: PaymentFilter) {
+/** Opérateur d'un paiement (colonne `provider`) : Airtel, Moov ou espèces. */
+export type OperatorFilter = "all" | "airtel" | "moov" | "cash";
+
+export function usePayments(filter: PaymentFilter, operator: OperatorFilter = "all") {
   return useQuery({
-    queryKey: ["finance", "payments", filter],
-    queryFn: () => listPayments(supabase, filter === "all" ? undefined : filter),
+    queryKey: ["finance", "payments", filter, operator],
+    queryFn: () =>
+      listPayments(
+        supabase,
+        filter === "all" ? undefined : filter,
+        operator === "all" ? undefined : operator,
+      ),
   });
 }
 

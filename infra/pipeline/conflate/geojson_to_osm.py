@@ -32,7 +32,7 @@ def main() -> None:
     nodes: list[tuple[int, float, float]] = []
     ways: list[tuple[int, list[int], dict[str, str]]] = []
 
-    for feat in fc.get("features", []):
+    for feat in fc.get("features") or []:
         geom = feat.get("geometry") or {}
         if geom.get("type") != "LineString":
             continue

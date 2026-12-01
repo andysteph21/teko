@@ -16,6 +16,15 @@
     "experiments": {
       "typedRoutes": true
     },
-    "plugins": ["@maplibre/maplibre-react-native"]
+    "plugins": [
+      "@maplibre/maplibre-react-native",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Teko utilise l’appareil photo pour joindre une photo au repère que vous proposez.",
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }
