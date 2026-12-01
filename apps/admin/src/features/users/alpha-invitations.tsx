@@ -100,9 +100,9 @@ function InvitationList() {
     provision.mutate({ role });
   };
   return (
-    <section className="rounded-xl border border-neutral-200 bg-neutral-0 p-4">
-      <h2 className="font-bold">Invitations à l’alpha fermée</h2>
-      <p className="my-2 text-sm">{invitationIntro}</p>
+    <section className="rounded-[14px] border border-neutral-200 bg-neutral-0 p-4">
+      <h2 className="text-[13.5px] font-bold text-neutral-900">Invitations à l’alpha fermée</h2>
+      <p className="mb-3 mt-1 text-[12.5px] text-neutral-500">{invitationIntro}</p>
       {!syntheticAccounts && <AlphaEmailInvite />}
       {syntheticAccounts && !fixedCampaign && (
         <form onSubmit={submit} className="flex flex-wrap gap-2">

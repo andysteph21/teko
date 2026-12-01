@@ -37,6 +37,7 @@ export function initials(fullName: string | null): string {
   if (!fullName) return "–";
   return fullName
     .split(/\s+/)
+    .filter((part) => /\p{L}/u.test(part.charAt(0)))
     .slice(0, 2)
     .map((part) => part.charAt(0).toUpperCase())
     .join("");

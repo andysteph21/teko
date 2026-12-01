@@ -54,7 +54,7 @@ export function AlphaInviteList({ rows, updating, apply, extra }: ListProps) {
     setSelected(new Set());
   };
   return (
-    <div className="mt-3">
+    <div className="mt-4 overflow-hidden rounded-[14px] border border-neutral-200">
       <ListToolbar
         role={role}
         setRole={setRole}
@@ -62,62 +62,120 @@ export function AlphaInviteList({ rows, updating, apply, extra }: ListProps) {
         setSearch={setSearch}
         count={visible.length}
       />
-      <div className="flex flex-wrap items-center gap-3 border-b border-neutral-100 py-2 text-sm">
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            data-testid="alpha-select-all"
-            checked={allChosen}
-            onChange={() => setSelected(allChosen ? new Set() : new Set(visible.map((r) => r.id)))}
-          />
-          {chosen.length > 0
-            ? `${chosen.length} sélectionné${chosen.length > 1 ? "s" : ""}`
-            : "Tout sélectionner"}
-        </label>
-        <button
-          type="button"
-          data-testid="alpha-bulk-revoke"
-          disabled={updating || chosen.length === 0}
-          className="underline disabled:opacity-40"
-          onClick={() => bulk(false)}
-        >
-          Retirer les invitations
-        </button>
-        <button
-          type="button"
-          data-testid="alpha-bulk-activate"
-          disabled={updating || chosen.length === 0}
-          className="underline disabled:opacity-40"
-          onClick={() => bulk(true)}
-        >
-          Réactiver
-        </button>
-      </div>
+      <BulkBar
+        allChosen={allChosen}
+        count={chosen.length}
+        updating={updating}
+        toggleAll={() => setSelected(allChosen ? new Set() : new Set(visible.map((r) => r.id)))}
+        bulk={bulk}
+      />
       <ul className="divide-y divide-neutral-100">
         {visible.map((row) => (
-          <li key={row.id} className="flex flex-wrap items-center gap-3 py-2 text-sm">
-            <input
-              type="checkbox"
-              aria-label={`Sélectionner ${row.email ?? row.phone}`}
-              checked={selected.has(row.id)}
-              onChange={() => toggle(row.id)}
-            />
-            <span>
-              {row.email ?? `+${row.phone}`} · {row.role === "driver" ? "Chauffeur" : "Passager"} ·{" "}
-              {row.is_active ? "Invité" : "Retiré"}
-            </span>
-            <button
-              type="button"
-              disabled={updating}
-              className="underline"
-              onClick={() => apply([changeFor(row, !row.is_active)])}
-            >
-              {row.is_active ? "Retirer l’invitation" : "Réactiver l’invitation"}
-            </button>
-            {extra?.(row)}
-          </li>
+          <InviteRow
+            key={row.id}
+            row={row}
+            checked={selected.has(row.id)}
+            toggle={() => toggle(row.id)}
+            updating={updating}
+            apply={apply}
+            extra={extra}
+          />
         ))}
       </ul>
+    </div>
+  );
+}
+
+const ACTION =
+  "rounded-lg px-2 py-1 text-[11.5px] font-bold text-brand-700 hover:bg-brand-50 disabled:opacity-40";
+
+function InviteRow({
+  row,
+  checked,
+  toggle,
+  updating,
+  apply,
+  extra,
+}: Omit<ListProps, "rows"> & { row: Invitation; checked: boolean; toggle: () => void }) {
+  const driver = row.role === "driver";
+  return (
+    <li className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-[12.5px]">
+      <input
+        type="checkbox"
+        className="accent-client-accent"
+        aria-label={`Sélectionner ${row.email ?? row.phone}`}
+        checked={checked}
+        onChange={toggle}
+      />
+      <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-neutral-900">
+        {row.email ?? `+${row.phone}`}
+      </span>
+      <span
+        className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wide ${
+          driver
+            ? "bg-driver-accent-light text-driver-accent-dark"
+            : "bg-client-accent/10 text-client-accent"
+        }`}
+      >
+        {driver ? "Chauffeur" : "Passager"}
+      </span>
+      <span
+        className={`w-14 text-[10.5px] font-bold ${row.is_active ? "text-success-dark" : "text-neutral-400"}`}
+      >
+        {row.is_active ? "Invité" : "Retiré"}
+      </span>
+      <button
+        type="button"
+        disabled={updating}
+        className={ACTION}
+        onClick={() => apply([changeFor(row, !row.is_active)])}
+      >
+        {row.is_active ? "Retirer l’invitation" : "Réactiver l’invitation"}
+      </button>
+      {extra?.(row)}
+    </li>
+  );
+}
+
+interface BulkBarProps {
+  allChosen: boolean;
+  count: number;
+  updating: boolean;
+  toggleAll: () => void;
+  bulk: (active: boolean) => void;
+}
+
+function BulkBar({ allChosen, count, updating, toggleAll, bulk }: BulkBarProps) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 bg-neutral-50 px-4 py-2 text-[12px]">
+      <label className="flex items-center gap-2 font-semibold text-neutral-700">
+        <input
+          type="checkbox"
+          className="accent-client-accent"
+          data-testid="alpha-select-all"
+          checked={allChosen}
+          onChange={toggleAll}
+        />
+        {count > 0 ? `${count} sélectionné${count > 1 ? "s" : ""}` : "Tout sélectionner"}
+      </label>
+      <button
+        type="button"
+        data-testid="alpha-bulk-revoke"
+        disabled={updating || count === 0}
+        className="ml-auto rounded-lg px-2 py-1 text-[11.5px] font-bold text-error hover:bg-error-light disabled:opacity-40"
+        onClick={() => bulk(false)}
+      >
+        Retirer les invitations
+      </button>
+      <button
+        type="button"
+        data-testid="alpha-bulk-activate"
+        disabled={updating || count === 0}
+        className={ACTION}
+        onClick={() => bulk(true)}
+      >
+        Réactiver
+      </button>
     </div>
   );
 }
@@ -132,15 +190,17 @@ interface ToolbarProps {
 
 function ListToolbar({ role, setRole, search, setSearch, count }: ToolbarProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2 text-sm">
+    <div className="flex flex-wrap items-center gap-2 border-b border-neutral-100 px-4 py-2.5">
       {ROLE_FILTERS.map((filter) => (
         <button
           key={filter.id}
           type="button"
           aria-pressed={role === filter.id}
           onClick={() => setRole(filter.id)}
-          className={`rounded-full px-3 py-1 ${
-            role === filter.id ? "bg-brand-600 text-neutral-0" : "bg-neutral-100"
+          className={`rounded-full border px-3.5 py-1.5 text-[11.5px] font-semibold ${
+            role === filter.id
+              ? "border-brand-600 bg-brand-50 text-brand-800"
+              : "border-neutral-200 bg-neutral-0 text-neutral-500"
           }`}
         >
           {filter.label}
@@ -152,9 +212,9 @@ function ListToolbar({ role, setRole, search, setSearch, count }: ToolbarProps) 
         placeholder="Chercher une adresse"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
-        className="rounded border p-1.5"
+        className="h-[32px] w-full max-w-[260px] rounded-[10px] bg-neutral-100 px-3 text-[12.5px] outline-none placeholder:text-neutral-400"
       />
-      <span className="text-xs text-neutral-500">
+      <span className="ml-auto text-[11.5px] text-neutral-500">
         {count} invitation{count > 1 ? "s" : ""}
       </span>
     </div>

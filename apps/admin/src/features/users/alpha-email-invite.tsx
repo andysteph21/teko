@@ -26,12 +26,12 @@ function Outcome({ sent, failed }: { sent: number; failed: string[] }) {
   return (
     <>
       {sent > 0 ? (
-        <p role="status" className="text-sm">
+        <p role="status" className="text-xs font-semibold text-success-dark">
           {sent} {plural(sent, "adresse")} {plural(sent, "invitée")}.
         </p>
       ) : null}
       {failed.length > 0 ? (
-        <p role="alert" className="text-sm text-error">
+        <p role="alert" className="text-xs font-semibold text-error">
           {plural(failed.length, "Non confirmée")} : {failed.join(", ")}. Elles restent dans le
           champ ; vérifiez le réseau puis réessayez.
         </p>
@@ -67,8 +67,8 @@ export function AlphaEmailInvite() {
   const failed = invite.data ?? [];
   const sent = (invite.variables?.length ?? 0) - failed.length;
   return (
-    <form onSubmit={submit} className="my-2 flex flex-col gap-2">
-      <label className="flex flex-col gap-1 text-sm font-semibold">
+    <form onSubmit={submit} className="flex flex-col gap-2">
+      <label className="flex flex-col gap-1.5 text-xs font-semibold">
         Adresses e-mail des testeurs
         <textarea
           data-testid="alpha-emails"
@@ -76,18 +76,18 @@ export function AlphaEmailInvite() {
           placeholder={"awa@exemple.com\nmoussa@exemple.com"}
           value={raw}
           onChange={(event) => setRaw(event.target.value)}
-          className="rounded border p-2 font-mono text-[12.5px] font-normal"
+          className="rounded-[10px] bg-neutral-100 p-3 font-mono text-[12.5px] font-normal outline-none placeholder:text-neutral-400"
         />
       </label>
       <ParseSummary ready={parsed.valid.length} ignored={parsed.invalid} />
       <div className="flex flex-wrap items-center gap-2">
-        <label className="text-sm">
+        <label className="text-xs font-semibold">
           Rôle
           <select
             data-testid="alpha-emails-role"
             value={role}
             onChange={(event) => setRole(event.target.value as Role)}
-            className="ml-2 rounded border p-2"
+            className="ml-2 h-[38px] rounded-[10px] bg-neutral-100 px-3 text-[13px] outline-none"
           >
             <option value="client">Passager</option>
             <option value="driver">Chauffeur</option>
@@ -97,7 +97,7 @@ export function AlphaEmailInvite() {
           type="submit"
           data-testid="alpha-emails-submit"
           disabled={invite.isPending || parsed.valid.length === 0}
-          className="rounded bg-brand-600 px-3 py-2 text-sm text-neutral-0 disabled:opacity-50"
+          className="h-[38px] rounded-[16px] bg-gradient-to-br from-brand-700 to-client-accent px-4 text-[13px] font-bold text-neutral-0 shadow-lg shadow-brand-700/35 disabled:opacity-50"
         >
           {parsed.valid.length > 1
             ? `Inviter ces ${parsed.valid.length} adresses`

@@ -143,8 +143,8 @@ function MemberRow({ member, self, onRevoke }: MemberRowProps) {
     <tr className="border-t border-neutral-100">
       <td className="px-4 py-2.5">
         <MemberCell
-          name={`${member.full_name ?? "—"}${self ? " (vous)" : ""}`}
-          contact={member.email ?? member.phone}
+          name={`${member.full_name ?? member.email ?? member.phone ?? "—"}${self ? " (vous)" : ""}`}
+          contact={member.full_name ? (member.email ?? member.phone) : null}
         />
       </td>
       <td className="px-4 py-2.5">
@@ -174,7 +174,7 @@ function InviteRow({
   return (
     <tr className="border-t border-neutral-100">
       <td className="px-4 py-2.5">
-        <MemberCell name="Invitation" contact={invite.email ?? invite.phone} muted />
+        <MemberCell name={invite.email ?? invite.phone ?? "Invitation"} contact={null} muted />
       </td>
       <td className="px-4 py-2.5">
         <AdminRolePill role={invite.admin_role} />
@@ -242,9 +242,11 @@ function MemberCell({
       </span>
       <span>
         <span className="block text-[12.5px] font-bold text-neutral-900">{name}</span>
-        <span className="block font-mono text-[11px] tabular-nums text-neutral-500">
-          {contact ?? "—"}
-        </span>
+        {contact ? (
+          <span className="block font-mono text-[11px] tabular-nums text-neutral-500">
+            {contact}
+          </span>
+        ) : null}
       </span>
     </span>
   );
