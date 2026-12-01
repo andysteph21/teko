@@ -137,6 +137,7 @@ export {
 } from "./notifications";
 export {
   landmarkNames,
+  landmarkPositions,
   listMyLandmarkProposals,
   listSavedPlaces,
   searchLandmarksByName,

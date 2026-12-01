@@ -3,7 +3,7 @@
 // petits stores, sélecteurs via useShallow dans les écrans.
 
 import { quoteRoute, type RideQuote } from "@teko/api-client";
-import type { LonLat, RouteResult } from "@teko/maps";
+import { composeHint, type LonLat, type RouteResult } from "@teko/maps";
 import type { PaymentMethod, VehicleCategory } from "@teko/types";
 import { create } from "zustand";
 
@@ -15,6 +15,16 @@ export interface PlacePick {
   landmarkId?: string;
   source?: "gps";
   hint?: string;
+  /** Repère de référence (1er déc. 2026) : le point exact peut être à côté. */
+  reference?: { name: string; position: LonLat };
+  /** « À 250 m au nord-est de … · 3 min à pied », calculé à l'affinage. */
+  referenceText?: string;
+}
+
+/** Indication transmise au chauffeur : repère de référence + précision libre. */
+export function placeHint(pick: PlacePick | null | undefined): string | undefined {
+  if (!pick) return undefined;
+  return composeHint(pick.referenceText, pick.hint) || undefined;
 }
 
 export interface MeetingPick {

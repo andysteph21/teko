@@ -42,6 +42,31 @@ RULES = {
     ("railway", "station"): ("building", 8),
     ("junction", "roundabout"): ("roundabout", 8),
     ("leisure", "stadium"): ("building", 7),
+    # Grand Libreville (retour d'Andy du 1er décembre 2026) : Akanda, Cap
+    # Esterias, Owendo, Ntoum, Bambouchine… OSM y a peu de commerces ; les noms
+    # de quartiers et de villages, les administrations et les petits commerces
+    # de quartier y sont souvent les seuls repères disponibles.
+    ("place", "suburb"): ("other", 7),
+    ("place", "quarter"): ("other", 6),
+    ("place", "neighbourhood"): ("other", 6),
+    ("place", "village"): ("other", 7),
+    ("place", "hamlet"): ("other", 5),
+    ("place", "locality"): ("other", 5),
+    ("office", "government"): ("building", 5),
+    ("amenity", "courthouse"): ("building", 6),
+    ("amenity", "fire_station"): ("building", 6),
+    ("amenity", "community_centre"): ("building", 5),
+    ("amenity", "doctors"): ("building", 4),
+    ("amenity", "pub"): ("bar", 3),
+    ("amenity", "cafe"): ("bar", 3),
+    ("amenity", "fast_food"): ("bar", 3),
+    ("shop", "convenience"): ("building", 4),
+    ("shop", "bakery"): ("building", 4),
+    ("shop", "hardware"): ("building", 4),
+    ("shop", "car_repair"): ("building", 3),
+    ("tourism", "guest_house"): ("building", 4),
+    ("tourism", "attraction"): ("other", 6),
+    ("leisure", "sports_centre"): ("building", 5),
 }
 GRID = 0.0015  # ~150 m : un seul lieu du même nom par maille.
 TYPE_ORDER = {"n": 0, "w": 1, "r": 2}

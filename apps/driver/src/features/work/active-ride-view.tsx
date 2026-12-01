@@ -19,6 +19,8 @@ import {
   ClientPin,
   DestinationDot,
   MeetingPin,
+  ReferenceLink,
+  ReferencePin,
   RouteLine,
   StopDots,
   VehicleDot,
@@ -34,6 +36,7 @@ import { useClientPosition } from "./use-client-position";
 import { useDevicePosition } from "./use-device-position";
 import type { DriverRide } from "./use-driver-ride";
 import { useLivePosition } from "./use-live-position";
+import { useReferenceLandmark } from "./use-reference-landmark";
 import type { RideActions } from "./use-ride-actions";
 import { useRideAnnouncements } from "./use-ride-announcements";
 import type { RideExtras } from "./use-ride-extras";
@@ -153,6 +156,11 @@ export function ActiveRideView(props: ActiveRideViewProps) {
   });
   const ride = state.ride;
   const status = state.status;
+  const reference = useReferenceLandmark(
+    ride,
+    status,
+    status === "started" ? state.destination : state.origin,
+  );
   if (!ride || !status) return null;
   // Après une modification acceptée, le tracé du devis (arrêts compris)
   // remplace celui de la course.
@@ -169,6 +177,8 @@ export function ActiveRideView(props: ActiveRideViewProps) {
           recenter={devicePosition}
         >
           <RouteLine coordinates={route} />
+          <ReferenceLink reference={reference} />
+          <ReferencePin position={reference?.landmark ?? null} />
           <MeetingPin position={isPickup(status) ? state.origin : null} />
           <ClientPin position={clientPosition} />
           <StopDots positions={pendingStops(extras, status)} />

@@ -2,7 +2,7 @@
 // propositions du compte (C-31). Les RPC géo (nearest/suggest/propose)
 // vivent dans l'adaptateur de @teko/maps.
 
-import { ewktPoint, type LonLat } from "@teko/maps";
+import { ewktPoint, type GeomInput, type LonLat, toLonLat } from "@teko/maps";
 import type { TableRow } from "@teko/types";
 import type { TekoClient } from "./client";
 import { unwrap } from "./errors";
@@ -39,6 +39,24 @@ export async function landmarkNames(
     name: string;
   }[];
   return Object.fromEntries(rows.map((row) => [row.id, row.name]));
+}
+
+/** Position des repères validés par identifiant : repère de référence d'un
+ *  point exact voisin (décision du 1er décembre 2026), affiché au chauffeur. */
+export async function landmarkPositions(
+  client: TekoClient,
+  ids: string[],
+): Promise<Record<string, { name: string; position: LonLat }>> {
+  const unique = [...new Set(ids.filter(Boolean))];
+  if (unique.length === 0) return {};
+  const rows = unwrap(await client.from("landmarks").select("id, name, geom").in("id", unique)) as {
+    id: string;
+    name: string;
+    geom: GeomInput;
+  }[];
+  return Object.fromEntries(
+    rows.map((row) => [row.id, { name: row.name, position: toLonLat(row.geom) }]),
+  );
 }
 
 /** Lieux enregistrés du compte (Domicile / Travail / favoris). */

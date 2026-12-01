@@ -480,3 +480,25 @@ prestataire SMS reste à choisir pour l’option SMS.
   (crédits OSM hors carte, licences MapLibre, accès à l’export ODbL de
   `teko_roads`) ; visibilité du bouton d’attribution sur Android sous les
   panneaux du bas, à vérifier sur l’OPPO A15.
+
+## Repères de référence — décisions du porteur du 1er décembre 2026
+
+- **Clôturé — le repère indique la destination, il ne l’impose pas :** après
+  le choix d’un repère, le passager place son point exact en déplaçant la
+  carte sous une épingle fixe (carte visible au-dessus du panneau). L’app
+  calcule « À 250 m au nord-est de … · 3 min à pied » et trace le chemin à
+  pied du repère au point (ligne droite pointillée si aucune route n’est
+  connue). L’indication part au chauffeur avec la précision libre ; il voit
+  le repère et le pointillé jusqu’au point. Départ et arrivée sont traités de
+  la même façon ; le point de rencontre reste exactement sur le repère.
+  Serveur : repère accepté jusqu’à 1 km du point du devis (au-delà, refus).
+- **Clôturé — recherche avec carte :** la carte reste visible au-dessus de la
+  liste, résultats numérotés dessus ; toucher une pastille choisit le repère.
+- **Clôturé — couverture Grand Libreville :** Akanda, Cap Esterias, Owendo,
+  Ntoum, Bambouchine et Nkok forment un seul ensemble avec Libreville. OSM y
+  étant pauvre, le filtre des lieux OSM s’élargit aux quartiers, villages,
+  administrations et petits commerces. Les données Google Maps ne sont pas
+  réutilisables (conditions d’utilisation) : le complément viendra des
+  propositions de repères dans l’app.
+- **Écarté pour l’instant :** indications dictées au micro (pas d’IA sur le
+  serveur, reconnaissance vocale inégale selon les téléphones).

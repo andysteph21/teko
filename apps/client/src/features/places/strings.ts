@@ -23,6 +23,12 @@ export const placesFr = {
   },
   affinage: {
     eyebrow: "Destination",
+    eyebrowDepart: "Départ",
+    depuisRepere: "Depuis le repère",
+    deplacer: "Déplace la carte : l'épingle marque ton point exact.",
+    auRepere: "Au repère même",
+    tropLoin: "Trop loin du repère (plus de 1 km). Choisis un repère plus proche.",
+    valider: "Valider ce point",
     indicationLabel: "Indication pour le chauffeur",
     indicationPlaceholder: "Précision utile — ex. « portail bleu »",
     chipDerriere: "Derrière",

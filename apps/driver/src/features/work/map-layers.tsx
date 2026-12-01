@@ -141,3 +141,45 @@ export function RouteLine({ coordinates }: { coordinates: LonLat[] }) {
     </GeoJSONSource>
   );
 }
+
+/** Repère de référence et pointillé jusqu'au point exact du client
+ *  (décision du 1er décembre 2026). */
+export function ReferenceLink({
+  reference,
+}: {
+  reference: { landmark: LonLat; target: LonLat } | null;
+}) {
+  if (!reference) return null;
+  return (
+    <GeoJSONSource
+      id="drv-reference"
+      data={routeToGeoJson([reference.landmark, reference.target]) as never}
+    >
+      <Layer
+        type="line"
+        layout={{ "line-cap": "round" }}
+        paint={{
+          "line-color": MAP_COLORS.routeLine,
+          "line-width": 3.5,
+          "line-dasharray": [1.2, 1.6],
+        }}
+      />
+    </GeoJSONSource>
+  );
+}
+
+export function ReferencePin({ position }: { position: LonLat | null }) {
+  if (!position) return null;
+  return (
+    <GeoJSONSource id="drv-reference-landmark" data={pointFc(position) as never}>
+      <Layer
+        type="symbol"
+        layout={{
+          "icon-image": "landmark-other",
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+        }}
+      />
+    </GeoJSONSource>
+  );
+}
