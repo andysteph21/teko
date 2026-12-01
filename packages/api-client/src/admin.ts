@@ -164,6 +164,7 @@ export async function listStatements(
 export async function listPayments(
   client: TekoClient,
   status?: DbEnum<"payment_status">,
+  provider?: string,
 ): Promise<TableRow<"payments">[]> {
   let query = client
     .from("payments")
@@ -171,6 +172,7 @@ export async function listPayments(
     .order("created_at", { ascending: false })
     .limit(100);
   if (status) query = query.eq("status", status);
+  if (provider) query = query.eq("provider", provider);
   return unwrap(await query);
 }
 

@@ -126,9 +126,20 @@ describe("A-05 finance", () => {
     // textContent brut : formatXaf émet espaces insécables + signe moins U+2212.
     expect(rows.some((row) => row.textContent?.includes(formatXaf(-12750)))).toBe(true);
     expect(screen.getByText("TA-408")).toBeDefined();
+    expect(screen.getAllByText("Airtel Money").length).toBeGreaterThan(0);
 
     fireEvent.click(screen.getByTestId("payments-filter-failed"));
-    await waitFor(() => expect(listPayments).toHaveBeenCalledWith(expect.anything(), "failed"));
+    await waitFor(() =>
+      expect(listPayments).toHaveBeenCalledWith(expect.anything(), "failed", undefined),
+    );
+    fireEvent.change(screen.getByTestId("payments-operator"), { target: { value: "moov" } });
+    await waitFor(() =>
+      expect(listPayments).toHaveBeenCalledWith(expect.anything(), "failed", "moov"),
+    );
+    fireEvent.click(screen.getByTestId("payments-filter-ambiguous"));
+    await waitFor(() =>
+      expect(listPayments).toHaveBeenCalledWith(expect.anything(), "ambiguous", "moov"),
+    );
   });
 
   it("recharge les relevés quand on change de jour métier", async () => {
