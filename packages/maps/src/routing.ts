@@ -10,7 +10,7 @@ export interface RouteResult {
   durationS: number;
 }
 
-export type RouteCosting = "auto" | "motorcycle";
+export type RouteCosting = "auto" | "motorcycle" | "pedestrian";
 
 interface ValhallaLeg {
   shape: string;

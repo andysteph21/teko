@@ -8,6 +8,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { splitOnQuery } from "./format";
 
 export interface LandmarkResultRowProps {
+  /** Numéro de la pastille correspondante sur la carte de recherche. */
+  index?: number;
   name: string;
   query: string;
   subtitle: string;
@@ -17,6 +19,7 @@ export interface LandmarkResultRowProps {
 }
 
 export function LandmarkResultRow({
+  index,
   name,
   query,
   subtitle,
@@ -28,7 +31,7 @@ export function LandmarkResultRow({
   return (
     <Pressable onPress={onPress} style={styles.row} testID={testID} accessibilityRole="button">
       <View style={styles.medallion}>
-        <LandmarkPinIcon size={16} />
+        {index ? <Text style={styles.index}>{index}</Text> : <LandmarkPinIcon size={16} />}
       </View>
       <View style={styles.body}>
         <Text style={styles.title} numberOfLines={1}>
@@ -62,6 +65,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  index: { fontSize: typography.fontSize.sm, fontWeight: "700", color: "#3D0F5C" },
   body: { flex: 1 },
   title: { fontSize: typography.fontSize.base, fontWeight: "600", color: color.neutral[700] },
   mark: { color: color.brand[500] },

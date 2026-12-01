@@ -17,7 +17,7 @@ import { useShallow } from "zustand/react/shallow";
 import { supabase } from "../../lib/supabase";
 import { EMPTY_PARCEL, type ParcelDraft, toParcelInput } from "./parcel";
 import { shareOrderPosition } from "./share-order-position";
-import { type PlacePick, useBookingStore } from "./store";
+import { type PlacePick, placeHint, useBookingStore } from "./store";
 
 export type DeliveryVehicle = "eco" | "moto";
 export const DELIVERY_VEHICLES: readonly DeliveryVehicle[] = ["eco", "moto"];
@@ -95,8 +95,8 @@ export function useDelivery() {
       return requestDelivery(supabase, {
         quoteId: quote.id,
         parcel: input,
-        originHint: origin?.hint,
-        destinationHint: destination?.hint,
+        originHint: placeHint(origin),
+        destinationHint: placeHint(destination),
         originLandmarkId: origin?.landmarkId,
         destinationLandmarkId: destination?.landmarkId,
       });

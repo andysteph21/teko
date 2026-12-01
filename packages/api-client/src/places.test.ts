@@ -1,10 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import type { TekoClient } from "./client";
 import { getPayment, listPaymentsForRide } from "./finance";
-import { listMyLandmarkProposals, listSavedPlaces, searchLandmarksByName } from "./places";
+import {
+  landmarkPositions,
+  listMyLandmarkProposals,
+  listSavedPlaces,
+  searchLandmarksByName,
+} from "./places";
 import { getRide } from "./rides";
 
-const CHAIN = ["from", "select", "eq", "ilike", "order", "limit", "single"] as const;
+const CHAIN = ["from", "select", "eq", "in", "ilike", "order", "limit", "single"] as const;
 type Mock = TekoClient & Record<(typeof CHAIN)[number], ReturnType<typeof vi.fn>>;
 
 function tableClient(data: unknown): Mock {
@@ -41,6 +46,19 @@ describe("places & lectures directes", () => {
     const proposals = tableClient([{ id: "lp1" }]);
     await listMyLandmarkProposals(proposals);
     expect(proposals.from).toHaveBeenCalledWith("landmark_proposals");
+  });
+
+  it("landmarkPositions : positions GeoJSON des repères de référence, sans doublon", async () => {
+    const client = tableClient([
+      { id: "lm1", name: "Marché", geom: { type: "Point", coordinates: [9.45, 0.39] } },
+    ]);
+    expect(await landmarkPositions(client, ["lm1", "lm1", ""])).toEqual({
+      lm1: { name: "Marché", position: { lon: 9.45, lat: 0.39 } },
+    });
+    expect(client.in).toHaveBeenCalledWith("id", ["lm1"]);
+    const empty = tableClient([]);
+    expect(await landmarkPositions(empty, [])).toEqual({});
+    expect(empty.from).not.toHaveBeenCalled();
   });
 
   it("getRide / getPayment lisent par id (single)", async () => {

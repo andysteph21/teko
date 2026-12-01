@@ -47,6 +47,17 @@ export {
   type ResolvedMapMode,
   resolveMapMode,
 } from "./mode";
+export {
+  AT_LANDMARK_M,
+  type CompassDirection,
+  compassDirection,
+  composeHint,
+  MAX_REFERENCE_M,
+  type ReferenceOffset,
+  referenceOffset,
+  referenceText,
+  roundedDistanceText,
+} from "./reference";
 export { costingForCategory, fetchRoute, type RouteCosting, type RouteResult } from "./routing";
 export {
   BASEMAP_ATTRIBUTION,

@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { supabase } from "../../lib/supabase";
 import { shareOrderPosition } from "./share-order-position";
-import { type MeetingPick, useBookingStore } from "./store";
+import { type MeetingPick, placeHint, useBookingStore } from "./store";
 
 /** Refus de commande expliqués au passager ; tout autre code reste générique. */
 const ERROR_KEYS: Partial<Record<TekoApiErrorCode, string>> = {
@@ -69,8 +69,8 @@ export function useRequestRide(): RequestRideController {
         originLandmarkId: confirmed?.meeting?.id ?? origin.landmarkId,
         destinationLandmarkId: destination.landmarkId,
         meetingLandmarkId: confirmed?.meeting?.id,
-        originHint: confirmed?.meeting ? undefined : origin.hint,
-        destinationHint: destination.hint,
+        originHint: confirmed?.meeting ? undefined : placeHint(origin),
+        destinationHint: placeHint(destination),
       });
     },
     onSuccess: (ride, confirmed) => {
