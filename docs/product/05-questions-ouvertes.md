@@ -457,3 +457,24 @@ prestataire SMS reste à choisir pour l’option SMS.
 - **Routes tracées par un admin depuis la console sur téléphone** (porteur, 1er décembre) : **Cartographie → Tracer une route** enregistre la position du navigateur pendant le trajet en voiture ; le tracé envoyé devient aussitôt un segment validé, provenance Teko (`record_admin_road`, rôles carto et superadmin). Préféré à un mode dans l’app chauffeur : pas de compte chauffeur pour les fondateurs, rien à republier. Les relevés imprécis (> 30 m) ou aberrants sont écartés ; l’écran reste allumé pendant le tracé quand le navigateur le permet.
 - **États des routes détectées et seuils de l’alpha** (porteur, 1er décembre) : une route détectée est une « suggestion » (visible des admins seulement) tant que les seuils ne sont pas atteints, puis « en attente de validation » (tracé affiché en pointillé aux chauffeurs, sans compteurs). Pour l’alpha, seuils baissés à **3 passages par au moins 2 chauffeurs distincts sur 21 jours** ; retour aux seuils du client (10 passages, 5 chauffeurs, réponse n° 12) pour la bêta. Un admin peut valider ou rejeter quel que soit l’état.
 - **Console installable en PWA** (porteur, 1er décembre) : manifeste, icônes (tuile en dégradé, emblème blanc, pour la distinguer des apps client et chauffeur) et service worker. Aucune donnée n’est mise en cache ; sans réseau, une page « Pas de connexion » s’affiche. PWA écartée pour l’app chauffeur (pas de GPS en arrière-plan dans un navigateur) ; une PWA passager reste possible plus tard, en complément de l’APK.
+
+## Carte et licences — décisions du porteur du 1er décembre 2026
+
+- **Clôturé — repères OpenStreetMap séparés des repères Teko :** les lieux
+  nommés d’OSM (ODbL) vivent dans leur propre base (`osm_places`), les
+  repères de la communauté Teko dans `teko_landmarks`. Aucune base ne comble
+  les trous de l’autre ; la saillance, l’usage, les alias et les photos
+  restent propres à Teko. Lève la réserve du 11 novembre sur les repères
+  OSM publiés comme repères validés. Les routes Teko raccordées au graphe
+  restent publiées sous ODbL (décision du 20 août, inchangée).
+- **Clôturé — mise à jour automatique de la carte :** fond de carte, graphe
+  d’itinéraires et lieux OSM sont rafraîchis chaque semaine depuis l’extrait
+  Geofabrik du Gabon (dimanche 3 h à Libreville), avec contrôles avant
+  bascule et retour automatique à la version précédente. Activation sur le
+  VPS après un premier passage manuel réussi.
+- **Clôturé — mention OpenMapTiles :** la carte affiche « © OpenMapTiles
+  © les contributeurs OpenStreetMap » (schéma du fond sous CC-BY 4.0).
+- **Ouvert :** écran « Mentions légales et licences » dans les deux apps
+  (crédits OSM hors carte, licences MapLibre, accès à l’export ODbL de
+  `teko_roads`) ; visibilité du bouton d’attribution sur Android sous les
+  panneaux du bas, à vérifier sur l’OPPO A15.

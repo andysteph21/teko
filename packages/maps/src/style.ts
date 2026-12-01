@@ -59,13 +59,18 @@ function resolveSpriteUrl(opts: MapStyleOptions): string | undefined {
   return undefined;
 }
 
+/** Données OpenStreetMap (ODbL 1.0) : mention obligatoire. */
+export const OSM_ATTRIBUTION = "© les contributeurs OpenStreetMap";
+/** Fond Planetiler au schéma OpenMapTiles (CC-BY 4.0) : mention obligatoire. */
+export const BASEMAP_ATTRIBUTION = `© OpenMapTiles ${OSM_ATTRIBUTION}`;
+
 /** Source du fond OSM — attribution ODbL obligatoire (backlog OSM-02) ;
  *  en éco, `maxzoom: 13` : sur-zoom au-delà → zéro requête en zoomant. */
 function basemapSource(tilesUrl: string, eco: boolean): Record<string, unknown> {
   return {
     type: "vector",
     url: tilesUrl,
-    attribution: "© les contributeurs OpenStreetMap",
+    attribution: BASEMAP_ATTRIBUTION,
     ...(eco ? { maxzoom: 13 } : {}),
   };
 }
@@ -80,7 +85,14 @@ function addCommunityTiles(
   const { halo, font, glyphsUrl } = labels;
   const origin = new URL(tilesUrl).origin;
   sources["teko-validated-roads"] = { type: "vector", url: `${origin}/teko_roads` };
-  sources["teko-validated-landmarks"] = { type: "vector", url: `${origin}/landmarks` };
+  sources["teko-validated-landmarks"] = { type: "vector", url: `${origin}/teko_landmarks` };
+  // Base ODbL distincte : l'attribution OSM s'affiche aussi en mode éco, où
+  // le fond de carte (et donc sa propre attribution) peut être absent.
+  sources["osm-places"] = {
+    type: "vector",
+    url: `${origin}/osm_places`,
+    attribution: OSM_ATTRIBUTION,
+  };
   layers.push({
     id: "teko-validated-road-line",
     type: "line",

@@ -3,7 +3,7 @@
 -- Exécuté par `supabase test db` (transaction + rollback automatique).
 -- ============================================================================
 begin;
-select plan(15);
+select plan(17);
 
 -- ---- Présence des tables clés -------------------------------------------------
 select has_table('public','profiles',         'table profiles');
@@ -11,7 +11,9 @@ select has_table('public','drivers',          'table drivers');
 select has_table('public','rides',            'table rides');
 select has_table('public','payments',         'table payments');
 select has_table('public','ledger',           'table ledger');
-select has_table('public','landmarks',        'table landmarks');
+select has_table('public','teko_landmarks',   'table teko_landmarks (repères Teko)');
+select has_table('public','osm_places',       'table osm_places (lieux OSM, ODbL)');
+select has_view('public','landmarks',         'vue landmarks (lecture combinée)');
 select has_table('public','road_segments',    'table road_segments');
 select has_table('public','daily_statements', 'table daily_statements');
 
