@@ -62,7 +62,9 @@ describe("A-01 connexion", () => {
   });
 
   it("adresse non invitée : refus annoncé dès la demande de code", async () => {
-    vi.mocked(signInWithEmailOtp).mockRejectedValueOnce(new TekoApiError("invite_required", "Invitation alpha requise"));
+    vi.mocked(signInWithEmailOtp).mockRejectedValueOnce(
+      new TekoApiError("invite_required", "Invitation alpha requise"),
+    );
     render(<LoginCard />);
     fireEvent.change(screen.getByTestId("login-email"), {
       target: { value: "inconnu@exemple.test" },
