@@ -95,7 +95,9 @@ describe("C-26 Proposer un repère", () => {
     mockCamera.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///p.jpg" }] });
     mockUpload.mockResolvedValueOnce("u-1/1.jpg");
     mockPropose.mockResolvedValueOnce({ id: "prop-2", status: "proposed" });
-    globalThis.fetch = jest.fn(async () => ({ arrayBuffer: async () => new ArrayBuffer(3) })) as never;
+    globalThis.fetch = jest.fn(async () => ({
+      arrayBuffer: async () => new ArrayBuffer(3),
+    })) as never;
     render(<ProposeLandmark />);
 
     fireEvent.press(screen.getByTestId("propose-photo"));
