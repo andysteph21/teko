@@ -91,7 +91,7 @@ describe("C-09 Affinage", () => {
 
     act(() => mockRegion.done?.([9.45 + 250 * 0.000009, 0.39]));
     expect(screen.getByTestId("refine-offset").props.children).toBe(
-      "À 250 m à l'est de Marché Mont-Bouët · 3 min à pied",
+      "À 250 m à l'est de ce repère · 3 min à pied",
     );
     fireEvent.changeText(screen.getByTestId("refine-hint"), "portail bleu");
     fireEvent.press(screen.getByTestId("refine-continue"));

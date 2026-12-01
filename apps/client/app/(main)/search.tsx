@@ -45,7 +45,7 @@ export default function Search() {
     origin ? formatDistanceText(distanceM(origin.position, position)) : undefined;
 
   return (
-    <SafeAreaView style={styles.screen} edges={["top"]}>
+    <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
       <SearchHeader
         originLabel={origin?.label ?? t("places:recherche.choisirDepart")}
         onOriginPress={() => {

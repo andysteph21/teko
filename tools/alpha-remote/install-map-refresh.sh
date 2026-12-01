@@ -30,11 +30,18 @@ case "$site" in
   *) martin_url="https://$site/gabon" ;;
 esac
 
+# Même image Valhalla que le service servi : un graphe construit par une autre
+# version fait planter le conteneur à la bascule (vécu le 1er décembre 2026).
+valhalla_image=$(sed -n 's/^ *image: *\(ghcr.io\/valhalla\/valhalla-scripted@sha256:[0-9a-f]*\).*/\1/p' \
+  "$root/tools/alpha-remote/compose.vps.yml" | head -1)
+test -n "$valhalla_image"
+
 cat >"$local_dir/map-refresh.env" <<EOF
 COMPOSE_ARGS=--env-file $compose_env -f $root/tools/alpha-remote/compose.vps.yml -f $root/tools/alpha-remote/compose.admin.yml
 VALHALLA_DIR=$valhalla_dir
 MARTIN_CHECK_URL=$martin_url
 DB_CONTAINER=supabase_db_teko-alpha-remote
+VALHALLA_IMAGE=$valhalla_image
 EOF
 
 cat >/etc/systemd/system/teko-alpha-map-refresh.service <<EOF

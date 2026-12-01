@@ -55,6 +55,9 @@ export function ResultPins(props: { places: NumberedPlace[]; onPress: (id: strin
         type="symbol"
         layout={{
           "text-field": ["get", "n"],
+          // Police servie par Martin (style @teko/maps) : sans elle, MapLibre
+          // demande « Open Sans » (404) et n'affiche pas les numéros.
+          "text-font": ["DejaVu Sans Bold"],
           "text-size": 12,
           "text-allow-overlap": true,
           "text-ignore-placement": true,
