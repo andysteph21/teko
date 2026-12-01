@@ -85,7 +85,7 @@ export function toLonLat(geom: GeomInput): LonLat {
  *  géométrie est absente ou d'un autre type (l'EWKB LineString n'est pas décodé). */
 export function toLonLatLine(geom: unknown): LonLat[] {
   const g = geom as { type?: unknown; coordinates?: unknown } | null;
-  if (!g || g.type !== "LineString" || !Array.isArray(g.coordinates)) return [];
+  if (g?.type !== "LineString" || !Array.isArray(g.coordinates)) return [];
   const points: LonLat[] = [];
   for (const c of g.coordinates) {
     if (Array.isArray(c) && typeof c[0] === "number" && typeof c[1] === "number") {
