@@ -20,6 +20,7 @@ export {
   pointAlong,
   roundPosition,
   toLonLat,
+  toLonLatLine,
 } from "./geo";
 export {
   clientPositionToGeoJson,

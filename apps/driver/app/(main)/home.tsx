@@ -22,6 +22,7 @@ import {
 } from "../../src/features/work/home-panel";
 import { VehicleDot } from "../../src/features/work/map-layers";
 import { OfferModal } from "../../src/features/work/offer-modal";
+import { PendingRoads, usePendingRoads } from "../../src/features/work/pending-roads";
 import { useWorkStore } from "../../src/features/work/store";
 import { WorkToast } from "../../src/features/work/toast";
 import { useDriverHomePosition } from "../../src/features/work/use-device-position";
@@ -45,6 +46,7 @@ export default function DriverHome() {
   const { position } = gps;
 
   const eco = mode.mode === "eco";
+  const pendingRoads = usePendingRoads(!eco);
   const effectiveOnline = online && !suspended;
   useHeartbeat(effectiveOnline, eco);
   const feed = useOfferFeed(userId, effectiveOnline);
@@ -69,6 +71,7 @@ export default function DriverHome() {
           zoom={14.2}
           recenter={gps.recenter}
         >
+          <PendingRoads roads={eco ? [] : (pendingRoads.data ?? [])} />
           <VehicleDot position={position} />
         </TekoMapView>
         {/* Masqué pendant une proposition : sur Android il passait devant la

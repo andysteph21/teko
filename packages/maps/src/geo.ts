@@ -81,6 +81,20 @@ export function toLonLat(geom: GeomInput): LonLat {
   throw new Error(`toLonLat: géométrie Point invalide (${JSON.stringify(geom).slice(0, 80)})`);
 }
 
+/** Tracé d'une LineString GeoJSON (PostgREST/RPC) ; liste vide si la
+ *  géométrie est absente ou d'un autre type (l'EWKB LineString n'est pas décodé). */
+export function toLonLatLine(geom: unknown): LonLat[] {
+  const g = geom as { type?: unknown; coordinates?: unknown } | null;
+  if (!g || g.type !== "LineString" || !Array.isArray(g.coordinates)) return [];
+  const points: LonLat[] = [];
+  for (const c of g.coordinates) {
+    if (Array.isArray(c) && typeof c[0] === "number" && typeof c[1] === "number") {
+      points.push({ lon: c[0], lat: c[1] });
+    }
+  }
+  return points;
+}
+
 /**
  * Décode une polyligne encodée précision 6 (format des `shape` Valhalla)
  * en liste de positions. Algorithme polyline Google, pas de dépendance.
