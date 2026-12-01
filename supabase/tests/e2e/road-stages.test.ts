@@ -40,6 +40,22 @@ async function propose(passes: number, drivers: number): Promise<string> {
 const stageOf = async (id: string) =>
   (await serviceSql("select stage from public.road_proposals where id = $1", [id])).rows[0].stage;
 
+describe("tracé montré aux chauffeurs", () => {
+  it("rogne 30 m à chaque bout d'un long tracé et garde un court tracé entier", async () => {
+    const len = async (wkt: string) =>
+      (
+        await serviceSql(
+          `select round(extensions.st_length(public.road_public_shape(extensions.st_geomfromewkt($1))::extensions.geography)) as m`,
+          [wkt],
+        )
+      ).rows[0].m;
+    // ~222 m nord-sud : rogné à ~162 m.
+    expect(Number(await len("SRID=4326;LINESTRING(9.45 0.4,9.45 0.401,9.45 0.402)"))).toBeCloseTo(161, -1);
+    // ~111 m : gardé entier.
+    expect(Number(await len("SRID=4326;LINESTRING(9.45 0.4,9.45 0.401)"))).toBeCloseTo(111, -1);
+  });
+});
+
 describe("états des routes détectées", () => {
   it("passe en attente de validation quand les deux seuils sont atteints", async () => {
     const id = await propose(5, 1);
@@ -66,6 +82,8 @@ describe("états des routes détectées", () => {
     expect(ids).toContain(pending);
     expect(ids).not.toContain(suggestion);
     expect(Object.keys((data as object[])[0] ?? {}).sort()).toEqual(["geom", "id"]);
+    const shown = (data as { id: string; geom: { coordinates: number[][] } }[]).find((r) => r.id === pending);
+    expect(shown?.geom.coordinates.length).toBeGreaterThanOrEqual(2);
     const direct = await driver.client.from("road_proposals").select("id").eq("id", pending);
     expect(direct.data).toHaveLength(0);
   });

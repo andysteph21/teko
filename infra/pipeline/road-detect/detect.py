@@ -32,6 +32,8 @@ OFFNET_M = 25.0      # point à plus de 25 m du réseau = hors réseau
 MIN_POINTS = 3       # tronçon candidat : au moins 3 points consécutifs…
 MIN_LENGTH_M = 60.0  # …et 60 m
 CORRIDOR_M = 25.0    # deux tronçons à moins de 25 m en moyenne = même couloir
+CHUNK_POINTS = 500   # trace_attributes limite la forme : envoi par morceaux
+NO_ROAD_NEARBY = 171  # code Valhalla « aucun tronçon proche » : tout est hors réseau
 
 
 def distance_m(a, b):
@@ -100,9 +102,11 @@ def corridor_row(corridor):
     members = corridor["members"]
     times = sorted(m["at"] for m in members)
     wkt = "SRID=4326;LINESTRING(" + ",".join(f"{c[0]:.6f} {c[1]:.6f}" for c in corridor["coords"]) + ")"
+    # Un passage = une trace : sortir deux fois du réseau dans le même
+    # couloir au cours d'une même course ne compte qu'une fois.
     return [
         wkt,
-        len(members),
+        len({m["trace_id"] for m in members}),
         len({m["driver_id"] for m in members}),
         times[0],
         times[-1],
@@ -110,8 +114,9 @@ def corridor_row(corridor):
     ]
 
 
-def valhalla_offnet(coords, url):
-    """Vrai pour chaque point hors réseau, d'après trace_attributes."""
+def _match_chunk(coords, url):
+    """Drapeaux hors réseau d'un morceau, ou None si Valhalla refuse le
+    morceau pour une autre raison qu'une absence de route (journalisé)."""
     body = json.dumps({
         "shape": [{"lat": c[1], "lon": c[0]} for c in coords],
         "costing": "auto",
@@ -124,10 +129,36 @@ def valhalla_offnet(coords, url):
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             matched = json.load(response).get("matched_points", [])
-    except urllib.error.HTTPError:
-        # Trace qu'aucune route ne peut porter : entièrement hors réseau.
-        return [True] * len(coords)
+    except urllib.error.HTTPError as error:
+        try:
+            code = json.load(error).get("error_code")
+        except ValueError:
+            code = None
+        if code == NO_ROAD_NEARBY:
+            return [True] * len(coords)
+        print(f"trace ignorée : Valhalla {error.code} (code {code})", file=sys.stderr)
+        return None
     return offnet_flags(matched, len(coords))
+
+
+def valhalla_offnet(coords, url):
+    """Vrai pour chaque point hors réseau ; None si la trace est inexploitable."""
+    return match_in_chunks(coords, lambda chunk: _match_chunk(chunk, url))
+
+
+def match_in_chunks(coords, match):
+    """Applique `match` par morceaux de CHUNK_POINTS ; None si un morceau échoue."""
+    flags = []
+    for start in range(0, len(coords), CHUNK_POINTS):
+        chunk = coords[start:start + CHUNK_POINTS]
+        if len(chunk) < 2:  # un point isolé en fin de trace : rien à apparier
+            flags.extend([False] * len(chunk))
+            continue
+        part = match(chunk)
+        if part is None:
+            return None
+        flags.extend(part)
+    return flags
 
 
 def offnet_flags(matched, n):
@@ -146,7 +177,10 @@ def detect(traces, matcher):
         coords = trace["coords"]
         if len(coords) < MIN_POINTS:
             continue
-        for run in offnet_runs(coords, matcher(coords)):
+        flags = matcher(coords)
+        if flags is None:
+            continue
+        for run in offnet_runs(coords, flags):
             pieces.append({"coords": run, "driver_id": trace["driver_id"],
                            "trace_id": trace["id"], "at": trace["at"]})
     return [corridor_row(c) for c in cluster(pieces)]

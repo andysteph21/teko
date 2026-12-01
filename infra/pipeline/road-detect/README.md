@@ -20,7 +20,7 @@ DB_CONTAINER=<conteneur db> VALHALLA_NETWORK=teko-alpha-remote-private \
   VALHALLA_URL=http://valhalla:8002 infra/pipeline/road-detect/detect-roads.sh
 ```
 
-Prend le verrou `infra/_data/.refresh-map.lock` : ne tourne jamais pendant la bascule hebdomadaire de `refresh-map.sh`. Planification proposée : chaque nuit à 03 h 30 (heure de Libreville), par le cron de l’hôte.
+Prend le verrou `infra/_data/.refresh-map.lock` : ne tourne jamais pendant la bascule hebdomadaire de `refresh-map.sh`. Planification proposée : chaque nuit à 05 h 30 heure de Libreville (04 h 30 UTC), par le cron de l’hôte, hors du créneau de `refresh-map.sh` (dimanche 2 h à 4 h UTC). Si le verrou est pris, la détection est reportée à la nuit suivante.
 
 ## Tests
 

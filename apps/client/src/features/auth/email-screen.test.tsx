@@ -9,7 +9,11 @@ jest.mock("@teko/api-client", () => ({
   verifyEmailOtp: jest.fn(),
   verifyPhoneOtp: jest.fn(),
   TekoApiError: class TekoApiError extends Error {
-    code = "unknown";
+    code: string;
+    constructor(code = "unknown", message = "") {
+      super(message);
+      this.code = code;
+    }
   },
 }));
 jest.mock("../../lib/supabase", () => ({ supabase: {} }));
@@ -53,6 +57,17 @@ describe("C-03 Adresse e-mail", () => {
       pathname: "/(auth)/otp",
       params: { email: "invitee@example.com" },
     });
+  });
+
+  it("adresse non invitée : message d'invitation, pas de navigation", async () => {
+    const { TekoApiError } = jest.requireMock("@teko/api-client");
+    mockSignIn.mockRejectedValue(new TekoApiError("invite_required", "Invitation alpha requise"));
+    const user = userEvent.setup();
+    render(<Email />);
+    await user.type(screen.getByTestId("email-input"), "inconnu@example.com");
+    await user.press(screen.getByTestId("email-send"));
+    expect(await screen.findByText(/pas encore invitée/)).toBeOnTheScreen();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 
   it("adresse invalide : erreur explicite, aucun envoi", async () => {

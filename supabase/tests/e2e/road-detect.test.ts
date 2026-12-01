@@ -11,11 +11,14 @@ beforeAll(async () => {
   ]);
 });
 
+// Latitude tirée par exécution : le banc garde les couloirs des passages
+// précédents. Puis un couloir neuf par test, décalé de ~1 km.
+const lat = (0.5 + Math.random() * 0.8).toFixed(4);
 let lon = 9.6;
-/** Couloir neuf à chaque test (décalé de ~1 km) pour rester indépendant. */
 const corridor = () => {
   lon += 0.01;
-  return `SRID=4326;LINESTRING(${lon} 0.5,${lon} 0.5006,${lon} 0.5012)`;
+  const l = Number(lat);
+  return `SRID=4326;LINESTRING(${lon} ${l},${lon} ${l + 0.0006},${lon} ${l + 0.0012})`;
 };
 
 async function apply(wkt: string, support: number, drivers: number): Promise<number> {
@@ -47,6 +50,16 @@ describe("application de la détection", () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ stage: "pending_validation", support_count: 3, distinct_drivers: 2 });
     expect(rows[0].derived_from).toEqual({ source: "gps_traces", trace_count: 2 });
+  });
+
+  it("un couloir que la détection ne voit plus retombe à zéro et redevient une suggestion", async () => {
+    const wkt = corridor();
+    await apply(wkt, 4, 3);
+    expect(await proposalsAt(wkt)).toMatchObject([{ stage: "pending_validation" }]);
+    await apply(corridor(), 1, 1); // exécution suivante : seul un autre couloir est vu
+    expect(await proposalsAt(wkt)).toMatchObject([
+      { stage: "suggestion", support_count: 0, distinct_drivers: 0 },
+    ]);
   });
 
   it("une proposition rejetée n'est jamais reproposée", async () => {

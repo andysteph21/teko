@@ -26,8 +26,10 @@ else
   run_psql() { docker exec -i "$DB_CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 -q -t -A; }
 fi
 
+# Sans attente : si la mise à jour de la carte tourne, on repasse la nuit
+# suivante plutôt que de retarder (et faire sauter) la bascule hebdomadaire.
 exec 9>"$DATA/.refresh-map.lock"
-flock -w 3600 9 || { echo "Verrou de mise à jour de la carte indisponible" >&2; exit 1; }
+flock -n 9 || { echo "Mise à jour de la carte en cours : détection reportée." >&2; exit 0; }
 
 echo "→ Export des traces de la fenêtre…"
 run_psql > "$WORK/traces.jsonl" <<'SQL'

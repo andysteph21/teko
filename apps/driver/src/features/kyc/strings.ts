@@ -37,6 +37,8 @@ export const kycFr = {
     erreurFormat: "Adresse e-mail invalide.",
     erreurEnvoi:
       "Code non envoyé. Vérifiez l'adresse ; l'essai est réservé aux chauffeurs invités.",
+    erreurInvitation:
+      "Cette adresse n'est pas encore invitée. Demandez à l'équipe Teko de l'ajouter, puis réessayez.",
   },
   phone: {
     titre: "Votre numéro",

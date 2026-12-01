@@ -34,6 +34,8 @@ declare
   r       private.road_detect_staging;
   g       extensions.geometry;
   v_near  public.road_proposals;
+  v_seen  uuid[] := '{}';
+  v_id    uuid;
   touched integer := 0;
 begin
   for r in select * from private.road_detect_staging loop
@@ -56,14 +58,26 @@ begin
              window_end = r.window_end,
              derived_from = jsonb_build_object('source', 'gps_traces', 'trace_count', jsonb_array_length(r.trace_ids))
        where id = v_near.id;
+      v_id := v_near.id;
     else
       insert into public.road_proposals
         (geom, support_count, distinct_drivers, window_start, window_end, derived_from)
       values (g, r.support_count, r.distinct_drivers, r.window_start, r.window_end,
-              jsonb_build_object('source', 'gps_traces', 'trace_count', jsonb_array_length(r.trace_ids)));
+              jsonb_build_object('source', 'gps_traces', 'trace_count', jsonb_array_length(r.trace_ids)))
+      returning id into v_id;
     end if;
+    v_seen := v_seen || v_id;
     touched := touched + 1;
   end loop;
+  -- Couloirs issus des traces que cette exécution n'a plus vus : leurs
+  -- traces sont sorties de la fenêtre, les compteurs retombent à zéro et
+  -- la proposition redevient une suggestion (trigger d'état).
+  update public.road_proposals
+     set support_count = 0, distinct_drivers = 0
+   where status = 'proposed'
+     and derived_from->>'source' = 'gps_traces'
+     and not (id = any(v_seen))
+     and (support_count > 0 or distinct_drivers > 0);
   return touched;
 end;
 $$;

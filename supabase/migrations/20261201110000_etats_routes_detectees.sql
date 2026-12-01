@@ -60,7 +60,23 @@ create trigger app_config_road_thresholds_restage
 
 -- Les chauffeurs voient les routes en attente de validation (pointillé
 -- « à confirmer ») : tracé seul, jamais les suggestions ni les compteurs
--- (données internes, cf. infra/tiles/martin/LICENCE-DONNEES.md).
+-- (données internes, cf. infra/tiles/martin/LICENCE-DONNEES.md). Le tracé
+-- d'un couloir vient de la trace d'un chauffeur : il est simplifié (~5 m)
+-- et ses extrémités sont rognées de 30 m pour ne mener chez personne.
+create function public.road_public_shape(g extensions.geometry)
+returns extensions.geometry
+language plpgsql immutable set search_path = public
+as $$
+declare
+  v_simple extensions.geometry := extensions.st_simplifypreservetopology(g, 0.00005);
+  v_len    double precision := extensions.st_length(g::extensions.geography);
+begin
+  if v_len <= 120 then return v_simple; end if;
+  return extensions.st_linesubstring(v_simple, 30 / v_len, 1 - 30 / v_len);
+end;
+$$;
+revoke all on function public.road_public_shape(extensions.geometry) from public, anon;
+
 create function public.list_pending_roads()
 returns table (id uuid, geom extensions.geometry)
 language plpgsql stable security definer set search_path = public
@@ -70,7 +86,7 @@ begin
     raise exception 'Réservé aux chauffeurs' using errcode = '42501';
   end if;
   return query
-    select r.id, r.geom from public.road_proposals r
+    select r.id, public.road_public_shape(r.geom) from public.road_proposals r
      where r.status = 'proposed' and r.stage = 'pending_validation'
      order by r.created_at;
 end;

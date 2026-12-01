@@ -56,6 +56,28 @@ class DetectTest(unittest.TestCase):
         rows = detect.detect([trace("t1", "d1", TRACK)], lambda c: [False] * len(c))
         self.assertEqual(rows, [])
 
+    def test_une_trace_qui_sort_deux_fois_compte_un_seul_passage(self):
+        coords = TRACK + [[9.4501, 0.4016]] + TRACK
+        flags = [True] * 8 + [False] + [True] * 8
+        rows = detect.detect([trace("t1", "d1", coords)], lambda c: flags)
+        self.assertEqual(rows[0][1:3], [1, 1])
+
+    def test_trace_refusee_par_valhalla_ignoree(self):
+        self.assertEqual(detect.detect([trace("t1", "d1", TRACK)], lambda c: None), [])
+
+    def test_decoupage_par_morceaux(self):
+        calls = []
+
+        def match(chunk):
+            calls.append(len(chunk))
+            return [True] * len(chunk)
+
+        coords = [[9.45, 0.4 + i * 0.0001] for i in range(detect.CHUNK_POINTS * 2 + 1)]
+        flags = detect.match_in_chunks(coords, match)
+        self.assertEqual(calls, [detect.CHUNK_POINTS, detect.CHUNK_POINTS])
+        self.assertEqual(len(flags), len(coords))
+        self.assertIsNone(detect.match_in_chunks(TRACK, lambda c: None))
+
     def test_trop_court_ou_trop_peu_de_points(self):
         self.assertEqual(detect.detect([trace("t1", "d1", TRACK[:2])], all_off), [])
         self.assertEqual(detect.offnet_runs(TRACK[:3], [True] * 3), [])  # 44 m < 60 m
