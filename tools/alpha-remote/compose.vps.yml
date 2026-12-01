@@ -45,6 +45,10 @@ services:
     image: ghcr.io/valhalla/valhalla-scripted@sha256:84a16139deb6c94db9bf9cc66b8a79d4ced6fd31417f54c0c3ed2fdb6a699e2a
     environment:
       serve_tiles: "True"
+      # Graphe construit hors ligne par refresh-map.sh : ne jamais le
+      # reconstruire au démarrage (sinon la bascule dépasse le délai de
+      # contrôle et revient en arrière, vécu au premier passage du 1er déc.).
+      use_tiles_ignore_pbf: "True"
       build_elevation: "False"
       build_admins: "False"
       build_time_zones: "False"
