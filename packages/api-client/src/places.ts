@@ -15,7 +15,7 @@ export async function searchLandmarksByName(
   client: TekoClient,
   query: string,
   options: { limit?: number; near?: LonLat | null } = {},
-): Promise<TableRow<"landmarks">[]> {
+): Promise<TableRow<"teko_landmarks">[]> {
   const term = query.trim();
   if (term.length < 2) return [];
   return unwrap(
@@ -24,7 +24,7 @@ export async function searchLandmarksByName(
       p_limit: options.limit ?? 8,
       ...(options.near ? { p_near: ewktPoint(options.near) } : {}),
     }),
-  ) as TableRow<"landmarks">[];
+  ) as TableRow<"teko_landmarks">[];
 }
 
 /** Noms des repères validés par identifiant (annonces vocales chauffeur). */

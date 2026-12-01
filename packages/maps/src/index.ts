@@ -20,6 +20,7 @@ export {
   pointAlong,
   roundPosition,
   toLonLat,
+  toLonLatLine,
 } from "./geo";
 export {
   clientPositionToGeoJson,
@@ -48,5 +49,24 @@ export {
   resolveMapMode,
 } from "./mode";
 export { costingForCategory, fetchRoute, type RouteCosting, type RouteResult } from "./routing";
-export { buildMapStyle, type MapStyleOptions, TEKO_SOURCES } from "./style";
+export {
+  BASEMAP_ATTRIBUTION,
+  buildMapStyle,
+  type MapStyleOptions,
+  OSM_ATTRIBUTION,
+  TEKO_SOURCES,
+} from "./style";
 export { MAP_COLORS, type MapColorToken } from "./tokens";
+export {
+  addFix,
+  DEFAULT_TRACE_OPTIONS,
+  emptyTrace,
+  formatLength,
+  type GpsFix,
+  isTraceSendable,
+  MIN_TRACE_LENGTH_M,
+  medianAccuracyM,
+  type Trace,
+  type TraceOptions,
+  traceToEwkt,
+} from "./trace";

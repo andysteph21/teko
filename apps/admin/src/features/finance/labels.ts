@@ -54,3 +54,14 @@ export function apiErrorMessage(caught: unknown): string {
   }
   return "Une erreur est survenue. Réessayez.";
 }
+
+/** Opérateur affiché (colonne `provider`) ; valeur inconnue montrée telle quelle. */
+export const OPERATOR_LABELS: Record<string, string> = {
+  airtel: "Airtel Money",
+  moov: "Moov Money",
+  cash: "Espèces",
+};
+
+export function operatorLabel(provider: string): string {
+  return OPERATOR_LABELS[provider] ?? provider;
+}

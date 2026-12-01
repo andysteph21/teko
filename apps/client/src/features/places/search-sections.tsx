@@ -22,7 +22,7 @@ export type PickPlace = (position: LonLat, label: string, landmarkId?: string) =
 
 export interface SearchResultsProps {
   query: string;
-  results: TableRow<"landmarks">[];
+  results: TableRow<"teko_landmarks">[];
   distanceFor: (position: LonLat) => string | undefined;
   onPick: PickPlace;
   onPropose: () => void;

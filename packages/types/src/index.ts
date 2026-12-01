@@ -31,4 +31,6 @@ export type PaymentMethod = DbEnum<"payment_method">;
 export type ProfileRow = TableRow<"profiles">;
 export type DriverRow = TableRow<"drivers">;
 export type NotificationRow = TableRow<"notifications">;
-export type LandmarkRow = TableRow<"landmarks">;
+/** Repère tel que renvoyé par les RPC et la vue `landmarks` : repère Teko
+ *  ou lieu OpenStreetMap (provenance « osm »), mêmes colonnes. */
+export type LandmarkRow = TableRow<"teko_landmarks">;

@@ -20,7 +20,21 @@ export interface ModerationItem {
   category: string | null;
   /** Nombre de traces GPS (routes) — affiché le long du tracé proposé. */
   supportCount?: number;
-  photoUrl: string | null;
+  /** État d'une route détectée : sous les seuils, ou seuils atteints. */
+  stage?: RoadStage;
+  /** Photo privée du proposant (bucket landmark-proposals), repères seulement. */
+  photoPath: string | null;
+}
+
+export type RoadStage = "suggestion" | "pending_validation";
+
+export const ROAD_STAGE_LABELS: Record<RoadStage, string> = {
+  suggestion: "Suggestion",
+  pending_validation: "En attente de validation",
+};
+
+export function roadStage(value: string | null | undefined): RoadStage {
+  return value === "pending_validation" ? "pending_validation" : "suggestion";
 }
 
 export const CATEGORY_LABELS: Record<DbEnum<"landmark_category">, string> = {
@@ -76,7 +90,7 @@ export function landmarkItem(row: LandmarkProposalRow): ModerationItem {
   // TODO joindre le profil du proposant (nom) — la table n'expose que le rôle.
   const parts = [
     `Proposé par ${ROLE_LABELS[row.role ?? ""] ?? "un utilisateur"}`,
-    row.photo_url ? "photo jointe" : "sans photo",
+    row.photo_path || row.photo_url ? "photo jointe" : "sans photo",
     `catégorie ${CATEGORY_LABELS[row.category]}`,
   ];
   if (row.aliases.length > 0) parts.push(`alias : ${row.aliases.join(", ")}`);
@@ -89,7 +103,7 @@ export function landmarkItem(row: LandmarkProposalRow): ModerationItem {
     createdAt: row.created_at,
     points: point ? [point] : [],
     category: row.category,
-    photoUrl: row.photo_url,
+    photoPath: row.photo_path,
   };
 }
 
@@ -103,7 +117,8 @@ export function roadItem(row: RoadProposalRow): ModerationItem {
     points: roadPath(row.geom),
     category: null,
     supportCount: row.support_count,
-    photoUrl: null,
+    stage: roadStage(row.stage),
+    photoPath: null,
   };
 }
 
@@ -143,6 +158,9 @@ export function reviewErrorMessage(error: unknown): string {
   if (error instanceof TekoApiError) {
     if (error.code === "network") return "Connexion impossible. Vérifiez le réseau.";
     if (error.code === "not_authorized") return "Action réservée aux administrateurs.";
+    if (error.code === "landmark_photo_unpublished") {
+      return "La photo n'a pas pu être publiée. Réessayez la validation.";
+    }
     // Les messages backend sont déjà des phrases françaises humaines.
     if (error.message) return error.message;
   }

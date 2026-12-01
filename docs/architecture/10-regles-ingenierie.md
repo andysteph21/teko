@@ -209,3 +209,7 @@ Le porteur garde les secrets du projet dans un coffre Infisical, projet « Teko 
 - Premier périmètre : relais SMTP (`TEKO_SMTP_HOST`, `TEKO_SMTP_PORT`, `TEKO_SMTP_USER`, `TEKO_SMTP_PASS`, `TEKO_SMTP_SENDER`) et connexion Google (`TEKO_GOOGLE_CLIENT_ID`, `TEKO_GOOGLE_SECRET`), lus par `tools/alpha-remote/private-settings.mjs`. Contrôle : `node tools/alpha-remote/check-private-settings.mjs`.
 - Le VPS n’accède pas au coffre : il reçoit la configuration générée, comme avant.
 - Reste ouvert : migrer les secrets déjà en fichiers (clé SSH de déploiement, clé de signature Android, compte de service Firebase, jeton Expo, secrets des fonctions, comptes de test). À faire hors d’une préparation de déploiement, car cela touche les scripts de construction et de mise en ligne.
+
+### Décision du 1er décembre 2026 — un ARCHITECTURE.md par app et par package
+
+Demande du porteur : principes de code cohérents et documentés dans chaque projet. Chaque app (`apps/*`) et chaque package (`packages/*`) reçoit un `ARCHITECTURE.md` court : rôle, couches (domaine pur, services, interface, adaptateurs), imports permis, où ranger un nouveau fichier, exceptions héritées à migrer. Il se met à jour dans la même PR que le code qui le contredit. Rédigés au fil du travail, app par app : console d’administration d’abord (`apps/admin/ARCHITECTURE.md`), puis chauffeur, puis client. Une règle d’imports par couche vérifiée en CI suivra quand les trois apps auront le leur.

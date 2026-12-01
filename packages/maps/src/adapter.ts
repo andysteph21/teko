@@ -34,7 +34,8 @@ export interface ProposeLandmarkInput {
     | "other";
   position: LonLat;
   aliases?: string[];
-  photoUrl?: string;
+  /** Photo déjà déposée dans le bucket privé `landmark-proposals` (`<uid>/…`). */
+  photoPath?: string;
 }
 
 export class TekoMapData {
@@ -84,7 +85,7 @@ export class TekoMapData {
       p_category: input.category,
       p_point: ewktPoint(roundPosition(input.position)),
       p_aliases: input.aliases ?? [],
-      p_photo: input.photoUrl ?? null,
+      p_photo: input.photoPath ?? null,
     });
     if (error) throw new Error(`propose_landmark: ${error.message}`);
     return { id: data.id, status: data.status };

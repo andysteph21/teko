@@ -1,3 +1,5 @@
+-- Obsolète depuis le 1er décembre 2026 : les lieux OSM vivent dans public.osm_places
+-- (infra/pipeline/osm-places). Conservé pour l’historique du correctif du 10 novembre.
 -- Correctif ciblé pour le VPS de l'essai. Exécuter après sauvegarde de public.landmarks.
 -- Les deux repères OSM proviennent de l'extrait Gabon utilisé par le banc.
 -- Marché Mont-Bouët : https://www.openstreetmap.org/node/14082131401

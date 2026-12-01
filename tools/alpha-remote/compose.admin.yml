@@ -2,7 +2,6 @@ services:
   gateway:
     volumes:
       - ./admin.caddy:/etc/caddy/alpha.d/admin.caddy:ro
-      - ../../.local/alpha-remote/admin-passwords:/run/teko-admin-passwords:ro
 
   teko-alpha-remote-access:
     volumes:

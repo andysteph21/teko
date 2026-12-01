@@ -194,3 +194,24 @@ describe("pointAlong / bearingBetween (animations)", () => {
     expect(() => pointAlong([], 0.5)).toThrow();
   });
 });
+
+describe("toLonLatLine", () => {
+  it("lit une LineString GeoJSON et ignore le reste", async () => {
+    const { toLonLatLine } = await import("./geo");
+    expect(
+      toLonLatLine({
+        type: "LineString",
+        coordinates: [
+          [9.45, 0.4],
+          [9.46, "x"],
+          [9.47, 0.41],
+        ],
+      }),
+    ).toEqual([
+      { lon: 9.45, lat: 0.4 },
+      { lon: 9.47, lat: 0.41 },
+    ]);
+    expect(toLonLatLine({ type: "Point", coordinates: [1, 2] })).toEqual([]);
+    expect(toLonLatLine(null)).toEqual([]);
+  });
+});
