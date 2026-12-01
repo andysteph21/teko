@@ -1,10 +1,8 @@
 // C-26 Proposer un repère — carte (position = destination du brouillon si
 // présente, sinon centre par défaut : « position actuelle de la carte »),
 // formulaire nom + catégorie, envoi via propose_landmark (RPC), puis état
-// « En validation » avant retour.
-//
-// TODO(proposer-photo) : téléversement de la photo (bucket Storage + champ
-// p_photo de la RPC) — hors périmètre de ce lot, la boîte reste inerte.
+// « En validation » avant retour. Photo optionnelle : déposée à l'envoi dans
+// le bucket privé, publiée seulement quand un admin valide le repère.
 
 import { mapApiError, TekoApiError } from "@teko/api-client";
 import { TekoMapData } from "@teko/maps";
@@ -22,6 +20,10 @@ import type { LandmarkCategory } from "../../src/features/places/categories";
 import { DestinationPin } from "../../src/features/places/destination-pin";
 import { ProposeForm } from "../../src/features/places/propose-form";
 import { ProposeSuccess } from "../../src/features/places/propose-success";
+import {
+  uploadProposalPhoto,
+  useLandmarkPhoto,
+} from "../../src/features/places/use-landmark-photo";
 import { supabase } from "../../src/lib/supabase";
 
 export default function ProposeLandmark() {
@@ -35,6 +37,7 @@ export default function ProposeLandmark() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const photo = useLandmarkPhoto();
 
   const position = destination?.position ?? DEFAULT_CENTER;
 
@@ -43,7 +46,13 @@ export default function ProposeLandmark() {
     setBusy(true);
     setError(null);
     try {
-      await new TekoMapData(supabase).proposeLandmark({ name: name.trim(), category, position });
+      const photoPath = photo.uri ? await uploadProposalPhoto(photo.uri) : undefined;
+      await new TekoMapData(supabase).proposeLandmark({
+        name: name.trim(),
+        category,
+        position,
+        ...(photoPath ? { photoPath } : {}),
+      });
       setSent(true);
     } catch (e) {
       const err = e instanceof TekoApiError ? e : mapApiError(e);
@@ -89,6 +98,7 @@ export default function ProposeLandmark() {
             busy={busy}
             error={error}
             onSubmit={() => void submit()}
+            photo={{ ...photo, pick: () => void photo.pick() }}
           />
         )}
       </ScrollView>

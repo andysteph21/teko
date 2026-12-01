@@ -40,6 +40,12 @@ export {
   validateLandmarkProposal,
   validateRoadProposal,
 } from "./admin";
+export {
+  cancelAdminInvite,
+  claimAdminInvite,
+  inviteAdminEmail,
+  revokeAdmin,
+} from "./admin-team";
 export { listAlphaInvites, setAlphaInvite, setAlphaInviteEmail } from "./alpha-invites";
 export {
   completeOAuthSignIn,
@@ -102,6 +108,15 @@ export {
 } from "./finance";
 export { cachedRideHistory, type RideHistoryCache } from "./history-cache";
 export {
+  LANDMARK_PHOTO_BUCKET,
+  LANDMARK_PROPOSAL_PHOTO_BUCKET,
+  landmarkPhotoUrl,
+  landmarkProposalPhotoUrl,
+  landmarkPublicPhotoPath,
+  publishLandmarkPhoto,
+  uploadLandmarkPhoto,
+} from "./landmark-photos";
+export {
   approveManualReceipt,
   getFinanceProofUrl,
   listCancellationClaims,
@@ -159,6 +174,12 @@ export {
   rideDriverCard,
   startRide,
 } from "./rides";
+export {
+  listPendingRoads,
+  type PendingRoad,
+  type RecordedRoadInput,
+  recordAdminRoad,
+} from "./roads";
 export {
   acceptedRouteChange,
   arriveStop,

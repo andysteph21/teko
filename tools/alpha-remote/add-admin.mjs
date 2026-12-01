@@ -1,9 +1,10 @@
-// Déclare un administrateur d'équipe par adresse e-mail sur l'essai distant :
-// compte créé sans mot de passe, rôle posé par le service, opérateur ajouté à
-// la passerelle. L'adresse vient de l'environnement, jamais du dépôt :
+// Déclare le PREMIER superadmin par adresse e-mail sur l'essai distant :
+// compte créé sans mot de passe, rôle posé par le service. L'adresse vient de
+// l'environnement, jamais du dépôt :
 //   TEKO_ADMIN_EMAIL=… node tools/alpha-remote/add-admin.mjs superadmin
-// Reste à faire à la main : la ligne de mot de passe de la passerelle
-// (`caddy hash-password`) dans `.local/alpha-remote/admin-passwords`.
+// Les membres suivants s'invitent dans la console (Paramètres → Équipe) et se
+// connectent sur /admin/login par code e-mail, sans mot de passe de passerelle
+// (1er décembre 2026).
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";

@@ -49,3 +49,4 @@ infra/_data/
 
 # Vidéos et rendus de travail (non versionnés)
 misc/
+__pycache__/

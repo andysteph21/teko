@@ -14,7 +14,18 @@ jest.mock("react-native-safe-area-context", () => ({
   SafeAreaView: ({ children }: { children?: ReactNode }) => children ?? null,
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
-jest.mock("../../lib/supabase", () => ({ supabase: {} }));
+jest.mock("../../lib/supabase", () => ({
+  supabase: {
+    auth: { getSession: async () => ({ data: { session: { user: { id: "u-1" } } } }) },
+  },
+}));
+
+const mockCamera = jest.fn();
+jest.mock("expo-image-picker", () => ({
+  requestCameraPermissionsAsync: async () => ({ granted: true }),
+  launchCameraAsync: (...args: unknown[]) => mockCamera(...args),
+}));
+const mockUpload = jest.fn();
 
 const mockPropose = jest.fn();
 jest.mock("@teko/maps", () => {
@@ -26,6 +37,7 @@ jest.mock("@teko/maps", () => {
 });
 
 jest.mock("@teko/api-client", () => ({
+  uploadLandmarkPhoto: (...args: unknown[]) => mockUpload(...args),
   TekoApiError: class TekoApiError extends Error {
     code = "unknown";
   },
@@ -77,6 +89,47 @@ describe("C-26 Proposer un repère", () => {
 
     fireEvent.press(screen.getByTestId("propose-close"));
     expect(mockBack).toHaveBeenCalled();
+  });
+
+  it("photo prise à l'appareil : aperçu, dépôt privé puis proposition avec son chemin", async () => {
+    mockCamera.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///p.jpg" }] });
+    mockUpload.mockResolvedValueOnce("u-1/1.jpg");
+    mockPropose.mockResolvedValueOnce({ id: "prop-2", status: "proposed" });
+    globalThis.fetch = jest.fn(async () => ({
+      arrayBuffer: async () => new ArrayBuffer(3),
+    })) as never;
+    render(<ProposeLandmark />);
+
+    fireEvent.press(screen.getByTestId("propose-photo"));
+    expect(await screen.findByTestId("propose-photo-preview")).toBeTruthy();
+    expect(
+      screen.getByText("Vue par l'équipe Teko seulement, jusqu'à la validation du repère."),
+    ).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId("propose-cat-market"));
+    fireEvent.press(screen.getByTestId("propose-submit"));
+
+    expect(await screen.findByTestId("propose-success")).toBeTruthy();
+    expect(mockUpload).toHaveBeenCalledWith(expect.anything(), "u-1", expect.any(ArrayBuffer));
+    expect(mockPropose).toHaveBeenCalledWith(
+      expect.objectContaining({ category: "market", photoPath: "u-1/1.jpg" }),
+    );
+  });
+
+  it("photo retirée : la proposition part sans photo", async () => {
+    mockCamera.mockResolvedValueOnce({ canceled: false, assets: [{ uri: "file:///p.jpg" }] });
+    mockPropose.mockResolvedValueOnce({ id: "prop-3", status: "proposed" });
+    render(<ProposeLandmark />);
+
+    fireEvent.press(screen.getByTestId("propose-photo"));
+    fireEvent.press(await screen.findByTestId("propose-photo-clear"));
+    expect(screen.getByTestId("propose-photo")).toBeTruthy();
+
+    fireEvent.press(screen.getByTestId("propose-cat-other"));
+    fireEvent.press(screen.getByTestId("propose-submit"));
+    expect(await screen.findByTestId("propose-success")).toBeTruthy();
+    expect(mockUpload).not.toHaveBeenCalled();
+    expect(mockPropose.mock.calls[0][0].photoPath).toBeUndefined();
   });
 
   it("échec de l'envoi : message d'erreur générique, formulaire conservé", async () => {

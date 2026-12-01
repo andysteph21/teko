@@ -8,7 +8,7 @@
 update public.app_config set value = '{"type":"percent","value":15}'::jsonb where key = 'commission';
 update public.app_config set value = '0'::jsonb                                where key = 'payout_threshold';  -- versement quotidien sans seuil (réponse client n° 3)
 update public.app_config set value = '{"fixed":300,"percent":20,"no_show":1000,"no_answer":1000,"wait_min":5,"driver_share_percent":70}'::jsonb where key = 'cancellation_fee';  -- part chauffeur 70 % (réponse client n° 5)
-update public.app_config set value = '{"min_passes":10,"min_distinct_drivers":5,"window_days":21}'::jsonb where key = 'road_detect_thresholds';  -- réponse client n° 12
+update public.app_config set value = '{"min_passes":3,"min_distinct_drivers":2,"window_days":21}'::jsonb where key = 'road_detect_thresholds';  -- alpha (1er déc. 2026) ; bêta : 10/5/21, réponse client n° 12
 
 -- Zone de lancement : Libreville (polygone approximatif)
 insert into public.zones (name, geom, is_active, coverage_status)

@@ -17,6 +17,13 @@ import { GOOGLE_LOGIN_ENABLED, PHONE_LOGIN_ENABLED } from "../../src/config";
 import { isValidEmail } from "../../src/features/auth/otp-channel";
 import { supabase } from "../../src/lib/supabase";
 
+/** Clé du message d'échec d'envoi : invitation manquante, réseau, ou autre. */
+function sendErrorKey(e: unknown): string {
+  if (!(e instanceof TekoApiError)) return "account:email.erreurEnvoi";
+  if (e.code === "invite_required") return "account:email.erreurInvitation";
+  return e.code === "network" ? "erreurs.reseau" : "account:email.erreurEnvoi";
+}
+
 export default function Email() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,11 +43,7 @@ export default function Email() {
       await signInWithEmailOtp(supabase, address);
       router.push({ pathname: "/(auth)/otp", params: { email: address } });
     } catch (e) {
-      setError(
-        e instanceof TekoApiError && e.code === "network"
-          ? t("erreurs.reseau")
-          : t("account:email.erreurEnvoi"),
-      );
+      setError(t(sendErrorKey(e)));
     } finally {
       setBusy(false);
     }

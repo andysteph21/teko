@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "admin_invites": {
                   Row: {
-                    "accepted_at": string | null,"accepted_by": string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at": string,"expires_at": string,"id": string,"invited_by": string,"phone": string
+                    "accepted_at": string | null,"accepted_by": string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at": string,"expires_at": string,"id": string,"email": string | null,"invited_by": string,"phone": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"id"?: string,"invited_by": string,"phone": string
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role": Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"email"?: string | null,"id"?: string,"invited_by": string,"phone"?: string | null
                   }
                   Update: {
-                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role"?: Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string,"phone"?: string
+                    "accepted_at"?: string | null,"accepted_by"?: string | null,"admin_role"?: Database["public"]['Enums']["admin_role"],"created_at"?: string,"expires_at"?: string,"email"?: string | null,"id"?: string,"invited_by"?: string,"phone"?: string | null
                   }
                   Relationships: [
                     {
@@ -373,14 +373,14 @@ isOneToOne: false
                   ]
                 },"landmark_proposals": {
                   Row: {
-                    "aliases": (string)[],"category": Database["public"]['Enums']["landmark_category"],"created_at": string,"geom": unknown,"id": string,"landmark_id": string | null,"name": string,"photo_url": string | null,"proposed_by": string | null,"reviewed_by": string | null,"role": Database["public"]['Enums']["user_role"] | null,"status": Database["public"]['Enums']["geo_status"]
+                    "aliases": (string)[],"category": Database["public"]['Enums']["landmark_category"],"created_at": string,"geom": unknown,"id": string,"landmark_id": string | null,"name": string,"photo_path": string | null,"photo_url": string | null,"proposed_by": string | null,"reviewed_by": string | null,"role": Database["public"]['Enums']["user_role"] | null,"status": Database["public"]['Enums']["geo_status"]
                   }
                   ComputedFields: never
                   Insert: {
-                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom": unknown,"id"?: string,"landmark_id"?: string | null,"name": string,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
+                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom": unknown,"id"?: string,"landmark_id"?: string | null,"name": string,"photo_path"?: string | null,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
                   }
                   Update: {
-                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom"?: unknown,"id"?: string,"landmark_id"?: string | null,"name"?: string,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
+                    "aliases"?: (string)[],"category"?: Database["public"]['Enums']["landmark_category"],"created_at"?: string,"geom"?: unknown,"id"?: string,"landmark_id"?: string | null,"name"?: string,"photo_path"?: string | null,"photo_url"?: string | null,"proposed_by"?: string | null,"reviewed_by"?: string | null,"role"?: Database["public"]['Enums']["user_role"] | null,"status"?: Database["public"]['Enums']["geo_status"]
                   }
                   Relationships: [
                     {
@@ -905,14 +905,14 @@ isOneToOne: false
                   ]
                 },"road_proposals": {
                   Row: {
-                    "created_at": string,"derived_from": NonNullable<Json>,"distinct_drivers": number,"geom": unknown,"id": string,"reviewed_by": string | null,"status": Database["public"]['Enums']["geo_status"],"support_count": number,"window_end": string | null,"window_start": string | null
+                    "created_at": string,"derived_from": NonNullable<Json>,"distinct_drivers": number,"geom": unknown,"id": string,"reviewed_by": string | null,"stage": string,"status": Database["public"]['Enums']["geo_status"],"support_count": number,"window_end": string | null,"window_start": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom": unknown,"id"?: string,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
+                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom": unknown,"id"?: string,"reviewed_by"?: string | null,"stage"?: string,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom"?: unknown,"id"?: string,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
+                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom"?: unknown,"id"?: string,"reviewed_by"?: string | null,"stage"?: string,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
                   }
                   Relationships: [
                     {
@@ -1390,6 +1390,12 @@ isOneToOne: false
 "cancel_account_deletion":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"cancel_admin_invite":
+{ Args: { "p_invite": string }; Returns: undefined
+                           },
+"claim_admin_invite":
+{ Args: Record<PropertyKey, never>; Returns: Database["public"]['Enums']["admin_role"] | null
+                           },
 "cancel_ride":
 { Args: { "p_reason"?: string,"p_ride": string,"p_status"?: Database["public"]['Enums']["ride_status"] }; Returns: {
               "accepted_at": string | null,
@@ -1640,10 +1646,29 @@ isOneToOne: false
 "accepted_by": string | null,
 "admin_role": Database["public"]['Enums']["admin_role"],
 "created_at": string,
+"email": string | null,
 "expires_at": string,
 "id": string,
 "invited_by": string,
-"phone": string
+"phone": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "admin_invites"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"invite_admin_email":
+{ Args: { "p_email": string,"p_role": Database["public"]['Enums']["admin_role"] }; Returns: {
+              "accepted_at": string | null,
+"accepted_by": string | null,
+"admin_role": Database["public"]['Enums']["admin_role"],
+"created_at": string,
+"email": string | null,
+"expires_at": string,
+"id": string,
+"invited_by": string,
+"phone": string | null
             }
                           SetofOptions: {
         from: "*"
@@ -1719,6 +1744,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"list_pending_roads":
+{ Args: Record<PropertyKey, never>; Returns: { geom: unknown; id: string }[]
+                           },
 "mark_arrived":
 { Args: { "p_ride": string }; Returns: {
               "accepted_at": string | null,
@@ -1900,6 +1928,7 @@ isOneToOne: false
 "id": string,
 "landmark_id": string | null,
 "name": string,
+"photo_path": string | null,
 "photo_url": string | null,
 "proposed_by": string | null,
 "reviewed_by": string | null,
@@ -1921,8 +1950,14 @@ isOneToOne: false
 "purge_ride_locations":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"record_admin_road":
+{ Args: { "p_geom": string,"p_meta"?: Json,"p_name"?: string }; Returns: string
+                           },
 "record_physical_verification":
 { Args: { "p_driver": string,"p_note": string }; Returns: undefined
+                           },
+"revoke_admin":
+{ Args: { "p_user": string }; Returns: undefined
                            },
 "register_push_device":
 { Args: { "p_offer_channel"?: boolean,"p_platform": string,"p_token": string,"p_user": string }; Returns: undefined
