@@ -24,13 +24,14 @@ fi
 
 echo "→ Export des road_segments validés…"
 run_psql "
-  select coalesce(json_build_object(
+  select json_build_object(
     'type','FeatureCollection',
-    'features', json_agg(json_build_object(
+    -- Sans route validée, json_agg rend null : liste vide (passage VPS du 1er déc. 2026).
+    'features', coalesce(json_agg(json_build_object(
       'type','Feature',
       'geometry', ST_AsGeoJSON(geom)::json,
       'properties', json_build_object('id', id, 'attributes', attributes)
-    ))), '{\"type\":\"FeatureCollection\",\"features\":[]}'::json)
+    )), '[]'::json))
   from public.road_segments where status = 'validated';
 " > "$DATA/conflate/teko-roads.geojson"
 

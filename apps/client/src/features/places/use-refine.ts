@@ -35,8 +35,9 @@ export function useRefine(place: PlacePick): RefineState {
 
   const shown = live ?? point;
   const offset = landmark ? referenceOffset(landmark, shown, live ? undefined : path.pathM) : null;
+  // Le nom du repère est déjà le titre du panneau : « de ce repère » suffit.
   const text =
-    reference && offset && !offset.atLandmark ? referenceText(reference.name, offset) : null;
+    reference && offset && !offset.atLandmark ? referenceText("ce repère", offset) : null;
 
   return {
     point,
