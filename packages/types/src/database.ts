@@ -953,14 +953,14 @@ isOneToOne: false
                   ]
                 },"road_proposals": {
                   Row: {
-                    "created_at": string,"derived_from": NonNullable<Json>,"distinct_drivers": number,"geom": unknown,"id": string,"reviewed_by": string | null,"status": Database["public"]['Enums']["geo_status"],"support_count": number,"window_end": string | null,"window_start": string | null
+                    "created_at": string,"derived_from": NonNullable<Json>,"distinct_drivers": number,"geom": unknown,"id": string,"reviewed_by": string | null,"stage": string,"status": Database["public"]['Enums']["geo_status"],"support_count": number,"window_end": string | null,"window_start": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom": unknown,"id"?: string,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
+                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom": unknown,"id"?: string,"reviewed_by"?: string | null,"stage"?: string,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom"?: unknown,"id"?: string,"reviewed_by"?: string | null,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
+                    "created_at"?: string,"derived_from"?: NonNullable<Json>,"distinct_drivers"?: number,"geom"?: unknown,"id"?: string,"reviewed_by"?: string | null,"stage"?: string,"status"?: Database["public"]['Enums']["geo_status"],"support_count"?: number,"window_end"?: string | null,"window_start"?: string | null
                   }
                   Relationships: [
                     {
@@ -1749,6 +1749,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"list_pending_roads":
+{ Args: Record<PropertyKey, never>; Returns: { geom: unknown; id: string }[]
+                           },
 "mark_arrived":
 { Args: { "p_ride": string }; Returns: {
               "accepted_at": string | null,

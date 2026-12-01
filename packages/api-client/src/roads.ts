@@ -26,3 +26,14 @@ export async function recordAdminRoad(
     }),
   ) as string;
 }
+
+export interface PendingRoad {
+  id: string;
+  /** GeoJSON LineString (PostgREST) — `toLonLat`/`roadPath` côté carte. */
+  geom: unknown;
+}
+
+/** Routes détectées en attente de validation (tracé seul, pointillé chauffeur). */
+export async function listPendingRoads(client: TekoClient): Promise<PendingRoad[]> {
+  return (unwrap(await client.rpc("list_pending_roads")) as PendingRoad[] | null) ?? [];
+}

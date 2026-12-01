@@ -20,7 +20,20 @@ export interface ModerationItem {
   category: string | null;
   /** Nombre de traces GPS (routes) — affiché le long du tracé proposé. */
   supportCount?: number;
+  /** État d'une route détectée : sous les seuils, ou seuils atteints. */
+  stage?: RoadStage;
   photoUrl: string | null;
+}
+
+export type RoadStage = "suggestion" | "pending_validation";
+
+export const ROAD_STAGE_LABELS: Record<RoadStage, string> = {
+  suggestion: "Suggestion",
+  pending_validation: "En attente de validation",
+};
+
+export function roadStage(value: string | null | undefined): RoadStage {
+  return value === "pending_validation" ? "pending_validation" : "suggestion";
 }
 
 export const CATEGORY_LABELS: Record<DbEnum<"landmark_category">, string> = {
@@ -103,6 +116,7 @@ export function roadItem(row: RoadProposalRow): ModerationItem {
     points: roadPath(row.geom),
     category: null,
     supportCount: row.support_count,
+    stage: roadStage(row.stage),
     photoUrl: null,
   };
 }

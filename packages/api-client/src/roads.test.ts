@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { TekoClient } from "./client";
-import { recordAdminRoad } from "./roads";
+import { listPendingRoads, recordAdminRoad } from "./roads";
 
 const clientWith = (data: unknown, error: unknown = null) => {
   const rpc = vi.fn().mockResolvedValue({ data, error });
@@ -44,5 +44,12 @@ describe("route tracée par un admin", () => {
       p_name: undefined,
       p_meta: {},
     });
+  });
+
+  it("liste les routes en attente, vide si rien", async () => {
+    const { rpc, client } = clientWith([{ id: "r1", geom: {} }]);
+    expect(await listPendingRoads(client)).toEqual([{ id: "r1", geom: {} }]);
+    expect(rpc).toHaveBeenCalledWith("list_pending_roads");
+    expect(await listPendingRoads(clientWith(null).client)).toEqual([]);
   });
 });

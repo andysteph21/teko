@@ -4,7 +4,7 @@
 // badge de type, indication, actions Valider / Rejeter avec confirmation.
 
 import { useState } from "react";
-import { formatProposalDate, type ModerationItem } from "./proposals";
+import { formatProposalDate, type ModerationItem, ROAD_STAGE_LABELS } from "./proposals";
 
 const BADGES = {
   landmark: { label: "Repère", className: "bg-warning-light text-warning-dark" },
@@ -79,6 +79,18 @@ export function ProposalCard({ item, selected, busy, onSelect, onReview }: Propo
           >
             {badge.label}
           </span>
+          {item.stage ? (
+            <span
+              data-testid={`carto-stage-${item.id}`}
+              className={`rounded-full px-2 py-0.5 font-bold text-[10px] ${
+                item.stage === "pending_validation"
+                  ? "bg-brand-50 text-brand-700"
+                  : "bg-neutral-100 text-neutral-500"
+              }`}
+            >
+              {ROAD_STAGE_LABELS[item.stage]}
+            </span>
+          ) : null}
           <span className="ml-auto flex-none text-[10.5px] text-neutral-400">
             {formatProposalDate(item.createdAt)}
           </span>

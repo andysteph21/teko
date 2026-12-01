@@ -8,10 +8,12 @@ import {
   type LandmarkProposalRow,
   landmarkItem,
   landmarkPoint,
+  ROAD_STAGE_LABELS,
   type RoadProposalRow,
   reviewErrorMessage,
   roadItem,
   roadPath,
+  roadStage,
 } from "./proposals";
 
 const landmarkRow = (over: Partial<LandmarkProposalRow> = {}): LandmarkProposalRow => ({
@@ -44,6 +46,7 @@ const roadRow = (over: Partial<RoadProposalRow> = {}): RoadProposalRow => ({
   derived_from: {},
   reviewed_by: null,
   status: "proposed",
+  stage: "pending_validation",
   window_start: null,
   window_end: null,
   created_at: "2026-08-19T08:00:00Z",
@@ -92,6 +95,13 @@ describe("file de modération", () => {
     const item = roadItem(roadRow());
     expect(item.detail).toBe("Détectée depuis 14 traces GPS anonymisées (9 chauffeurs distincts).");
     expect(item.points).toHaveLength(2);
+    expect(item.stage).toBe("pending_validation");
+  });
+
+  it("état de route : suggestion par défaut", () => {
+    expect(roadItem(roadRow({ stage: "suggestion" })).stage).toBe("suggestion");
+    expect(roadStage(undefined)).toBe("suggestion");
+    expect(ROAD_STAGE_LABELS.pending_validation).toBe("En attente de validation");
   });
 
   it("categoryLabel tolère une catégorie inconnue", () => {

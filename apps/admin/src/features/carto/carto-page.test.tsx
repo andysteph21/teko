@@ -54,6 +54,7 @@ const rows = vi.hoisted(() => ({
       derived_from: {},
       reviewed_by: null,
       status: "proposed",
+      stage: "pending_validation",
       window_start: null,
       window_end: null,
       created_at: "2026-08-19T08:00:00Z",
@@ -96,6 +97,7 @@ describe("A-04 cartographie", () => {
     expect(screen.getByText("Route détectée")).toBeDefined();
     expect(screen.getByText("Repère")).toBeDefined();
     expect(screen.getByText("Route")).toBeDefined();
+    expect(screen.getByTestId("carto-stage-rd1").textContent).toBe("En attente de validation");
     const ids = screen.getAllByTestId(/^carto-item-/).map((el) => el.getAttribute("data-testid"));
     expect(ids).toEqual(["carto-item-rd1", "carto-item-lm1"]); // rd1 créée avant lm1
     expect(
