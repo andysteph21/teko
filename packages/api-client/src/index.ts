@@ -164,6 +164,7 @@ export {
   rideDriverCard,
   startRide,
 } from "./rides";
+export { type RecordedRoadInput, recordAdminRoad } from "./roads";
 export {
   acceptedRouteChange,
   arriveStop,

@@ -30,6 +30,7 @@ export type TekoApiErrorCode =
   | "already_admin"
   | "driver_cannot_be_admin"
   | "invite_required"
+  | "road_trace_invalid"
   | "unknown";
 
 export class TekoApiError extends Error {
@@ -65,6 +66,7 @@ const MESSAGE_RULES: [string, TekoApiErrorCode][] = [
   ["déjà membre de l’équipe", "already_admin"],
   ["chauffeur ne peut pas devenir administrateur", "driver_cannot_be_admin"],
   ["invitation alpha requise", "invite_required"],
+  ["tracé", "road_trace_invalid"],
   ["failed to fetch", "network"],
   ["network request failed", "network"],
   ["fetch failed", "network"],

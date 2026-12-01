@@ -1951,6 +1951,9 @@ isOneToOne: false
 "purge_ride_locations":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
+"record_admin_road":
+{ Args: { "p_geom": string,"p_meta"?: Json,"p_name"?: string }; Returns: string
+                           },
 "record_physical_verification":
 { Args: { "p_driver": string,"p_note": string }; Returns: undefined
                            },
