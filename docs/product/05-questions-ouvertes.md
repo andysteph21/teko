@@ -447,3 +447,24 @@ prestataire SMS reste à choisir pour l’option SMS.
 - **Relais d’envoi** : Resend, identifiants dans le coffre Infisical du porteur (voir les règles d’ingénierie).
 - **Covoiturage et livraison ouverts pour l’alpha** (porteur, 29 novembre) : les deux services sont activés au déploiement pour être essayés par les testeurs invités. Cela lève, pour l’alpha seulement, la condition posée par l’arbitrage A18 : l’avis juridique sur la livraison reste requis avant toute ouverture au public, de même que le texte de la charte covoiturage (A14), encore à fournir. La grille de livraison reste provisoire.
 - **Blocage des frais d’annulation dus confirmé actif** (porteur, 29 novembre). Limite connue : le passager ne peut pas régler lui-même dans l’app, la levée passe par un encaissement validé par Finance.
+
+## Carte et licences — décisions du porteur du 1er décembre 2026
+
+- **Clôturé — repères OpenStreetMap séparés des repères Teko :** les lieux
+  nommés d’OSM (ODbL) vivent dans leur propre base (`osm_places`), les
+  repères de la communauté Teko dans `teko_landmarks`. Aucune base ne comble
+  les trous de l’autre ; la saillance, l’usage, les alias et les photos
+  restent propres à Teko. Lève la réserve du 11 novembre sur les repères
+  OSM publiés comme repères validés. Les routes Teko raccordées au graphe
+  restent publiées sous ODbL (décision du 20 août, inchangée).
+- **Clôturé — mise à jour automatique de la carte :** fond de carte, graphe
+  d’itinéraires et lieux OSM sont rafraîchis chaque semaine depuis l’extrait
+  Geofabrik du Gabon (dimanche 3 h à Libreville), avec contrôles avant
+  bascule et retour automatique à la version précédente. Activation sur le
+  VPS après un premier passage manuel réussi.
+- **Clôturé — mention OpenMapTiles :** la carte affiche « © OpenMapTiles
+  © les contributeurs OpenStreetMap » (schéma du fond sous CC-BY 4.0).
+- **Ouvert :** écran « Mentions légales et licences » dans les deux apps
+  (crédits OSM hors carte, licences MapLibre, accès à l’export ODbL de
+  `teko_roads`) ; visibilité du bouton d’attribution sur Android sous les
+  panneaux du bas, à vérifier sur l’OPPO A15.

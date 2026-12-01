@@ -39,14 +39,34 @@ export interface LandmarkLabelContext {
   labels: boolean;
 }
 
-/** Repères validés servis en tuiles : trois paliers de saillance, élagage
- *  par collision, le plus saillant prioritaire. */
-export function validatedLandmarkLayers(ctx: LandmarkLabelContext): Layer[] {
-  return TIERS.map((tier) => ({
-    id: `teko-validated-landmark-${tier.id}`,
-    type: "symbol",
+/** Deux bases distinctes servies par Martin (décision du 1er décembre 2026) :
+ *  repères de la communauté Teko et lieux nommés OpenStreetMap (ODbL). */
+export const PLACE_TILE_SOURCES = [
+  {
+    prefix: "teko-validated-landmark",
     source: "teko-validated-landmarks",
-    "source-layer": "landmarks",
+    layer: "teko_landmarks",
+  },
+  { prefix: "osm-place", source: "osm-places", layer: "osm_places" },
+] as const;
+
+/** Repères et lieux validés servis en tuiles : trois paliers de saillance,
+ *  élagage par collision. Paliers entrelacés (majeurs des deux bases, puis
+ *  moyens…) : l'ordre des couches fixe la priorité de placement. */
+export function validatedLandmarkLayers(ctx: LandmarkLabelContext): Layer[] {
+  return TIERS.flatMap((tier) => PLACE_TILE_SOURCES.map((src) => tierLayer(tier, src, ctx)));
+}
+
+function tierLayer(
+  tier: Tier,
+  src: (typeof PLACE_TILE_SOURCES)[number],
+  ctx: LandmarkLabelContext,
+): Layer {
+  return {
+    id: `${src.prefix}-${tier.id}`,
+    type: "symbol",
+    source: src.source,
+    "source-layer": src.layer,
     minzoom: tier.minzoom,
     filter: tier.filter,
     layout: {
@@ -72,7 +92,7 @@ export function validatedLandmarkLayers(ctx: LandmarkLabelContext): Layer[] {
         : {}),
     },
     paint: ctx.labels ? { "text-color": LANDMARK_LABEL_COLOR, ...ctx.halo } : {},
-  }));
+  };
 }
 
 /** Repères proches (source GeoJSON) : peu nombreux, toujours affichés. */

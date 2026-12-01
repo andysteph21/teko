@@ -13,8 +13,9 @@ mkdir -p "$DATA/conflate"
 
 [ -f "$BASE" ] || { echo "Extract manquant — lancez pipeline/extract/download-extract.sh" >&2; exit 1; }
 
-# psql local si présent, sinon via le conteneur de la stack Supabase locale.
-if command -v psql >/dev/null; then
+# DB_CONTAINER désigne le conteneur de la base (VPS) ; sinon psql local si
+# présent, sinon le conteneur de la stack Supabase locale.
+if [ -z "${DB_CONTAINER:-}" ] && command -v psql >/dev/null; then
   run_psql() { psql "$DB_URL" -t -A -c "$1"; }
 else
   DB_CONTAINER="${DB_CONTAINER:-supabase_db_teko}"

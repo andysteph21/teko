@@ -13,7 +13,7 @@ export const SEARCH_DEBOUNCE_MS = 300;
 const MIN_QUERY_LENGTH = 2;
 
 export interface LandmarkSearchState {
-  results: TableRow<"landmarks">[];
+  results: TableRow<"teko_landmarks">[];
   /** La requête (anti-rebond passé) est-elle en cours ? */
   searching: boolean;
   /** Requête effective ≥ 2 caractères — les sections repos sont masquées. */

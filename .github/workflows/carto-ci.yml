@@ -26,6 +26,7 @@ jobs:
         run: |
           sudo apt-get install -y -qq shellcheck >/dev/null
           shellcheck infra/pipeline/extract/*.sh infra/pipeline/conflate/*.sh \
+            infra/pipeline/osm-places/*.sh tools/alpha-remote/install-map-refresh.sh \
             infra/pipeline/rebuild/*.sh infra/tiles/planetiler/*.sh infra/routing/valhalla/*.sh
 
       - name: Valider docker-compose
@@ -36,3 +37,6 @@ jobs:
 
       - name: Test du convertisseur de conflation
         run: python3 infra/pipeline/conflate/test_geojson_to_osm.py
+
+      - name: Test du sélecteur de lieux OSM
+        run: python3 infra/pipeline/osm-places/test_places.py

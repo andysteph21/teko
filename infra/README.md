@@ -38,6 +38,18 @@ curl -s http://127.0.0.1:3333/catalog | jq .          # sources Martin
 curl -s http://127.0.0.1:8002/status | jq .           # Valhalla
 ```
 
+## Mise à jour planifiée
+
+`pipeline/rebuild/refresh-map.sh` enchaîne chaque semaine sur le VPS
+(`tools/alpha-remote/install-map-refresh.sh`, dimanche 3 h à Libreville) :
+extrait Geofabrik frais → lieux nommés OSM (`pipeline/osm-places`, table
+`osm_places`) → conflation des routes Teko validées → graphe Valhalla et fond
+PMTiles construits dans `_data/next/` → contrôles (taille du fond, itinéraire
+de référence à Libreville sur un Valhalla temporaire) → bascule, redémarrage
+de `martin` et `valhalla` seuls → contrôle et retour automatique à
+`_data/previous/` en cas d'échec. Hebdomadaire : l'OSM du Gabon évolue peu
+d'un jour à l'autre et la construction partage le VPS avec Supabase.
+
 ## Arborescence
 
 ```
@@ -50,7 +62,8 @@ infra/
 ├─ pipeline/
 │  ├─ extract/        # extract Gabon (Geofabrik)
 │  ├─ conflate/       # road_segments validés → OSM XML → merge osmium
-│  └─ rebuild/        # orchestration extract → conflate → graphe + tuiles
+│  ├─ osm-places/     # lieux nommés OSM → public.osm_places (ODbL)
+│  └─ rebuild/        # orchestration + mise à jour planifiée (refresh-map.sh)
 ├─ offline/           # (à venir) paquets hors-ligne par zone
 ├─ compose/           # docker-compose dev (Martin + Valhalla)
 └─ deploy/            # (à venir) IaC Paris eu-west-3 (ADR-11)

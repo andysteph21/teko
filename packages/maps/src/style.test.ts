@@ -25,14 +25,27 @@ describe("buildMapStyle", () => {
     const style = buildMapStyle(options);
     expect(style.sources).toMatchObject({
       "teko-validated-roads": { type: "vector", url: "https://tiles.example/teko_roads" },
-      "teko-validated-landmarks": { type: "vector", url: "https://tiles.example/landmarks" },
+      "teko-validated-landmarks": { type: "vector", url: "https://tiles.example/teko_landmarks" },
+      "osm-places": {
+        type: "vector",
+        url: "https://tiles.example/osm_places",
+        attribution: "© les contributeurs OpenStreetMap",
+      },
     });
     expect(layer(style, "teko-validated-road-line")).toMatchObject({
       "source-layer": "teko_roads",
     });
     expect(style.sprite).toBe("https://tiles.example/sprite/teko");
     const major = layer(style, "teko-validated-landmark-major");
-    expect(major).toMatchObject({ type: "symbol", "source-layer": "landmarks", minzoom: 11 });
+    expect(major).toMatchObject({ type: "symbol", "source-layer": "teko_landmarks", minzoom: 11 });
+    expect(layer(style, "osm-place-major")).toMatchObject({
+      source: "osm-places",
+      "source-layer": "osm_places",
+      minzoom: 11,
+    });
+    // Paliers entrelacés : un lieu OSM majeur passe devant un repère Teko mineur.
+    const ids = layers(style).map((l) => l.id);
+    expect(ids.indexOf("osm-place-major")).toBeLessThan(ids.indexOf("teko-validated-landmark-mid"));
     expect(JSON.stringify(major.layout?.["icon-image"])).toContain("landmark-");
     expect(major.layout?.["text-field"]).toEqual(["get", "name"]);
     expect(major.paint?.["text-color"]).toBe("#3D0F5C");
@@ -65,7 +78,7 @@ describe("buildMapStyle", () => {
     expect((s.sources as Record<string, unknown>).basemap).toMatchObject({
       type: "vector",
       maxzoom: 13,
-      attribution: "© les contributeurs OpenStreetMap",
+      attribution: "© OpenMapTiles © les contributeurs OpenStreetMap",
     });
     const ids = layers(s).map((l) => l.id);
     expect(ids).toContain("eco-roads-minor");
@@ -81,12 +94,12 @@ describe("buildMapStyle", () => {
     expect((s.sources as Record<string, unknown>).basemap).toBeUndefined();
   });
 
-  it("mode normal : la source de tuiles Martin est branchée, avec l'attribution OSM (ODbL)", () => {
+  it("mode normal : la source de tuiles Martin est branchée, avec les attributions OpenMapTiles et OSM", () => {
     const s = buildMapStyle({ tilesUrl: "https://tiles.example/teko.json" });
     expect((s.sources as Record<string, unknown>).basemap).toMatchObject({
       type: "vector",
       url: "https://tiles.example/teko.json",
-      attribution: "© les contributeurs OpenStreetMap",
+      attribution: "© OpenMapTiles © les contributeurs OpenStreetMap",
     });
   });
 
